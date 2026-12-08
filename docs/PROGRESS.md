@@ -1,5 +1,22 @@
 # Progress
 
+## 2026-12-08 — Homepage imagery refresh
+
+### Completed
+
+- Replaced the brand homepage hero image with the supplied tropical island visual.
+- Replaced the Villa, Food Hut and Cosmetics images used by the `Explore Yellow Girl` directory cards with the supplied visual set.
+- Converted the new raster assets to optimized WebP files and preserved the existing responsive homepage paths.
+
+### Verification
+
+- `npm run check` passed: lint, formatting, 25 unit tests, and production build.
+- No hosted data or deployment changed in this milestone.
+
+### Current milestone and next task
+
+- Homepage imagery refresh is complete locally and ready for the committed GitHub update.
+
 ## 2026-12-07 — Stay and order experience refinement
 
 ### Completed locally
