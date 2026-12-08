@@ -1,0 +1,481 @@
+.studio-shell {
+  background: #f7f7f2;
+  color: #202d26;
+  --ink: #202d26;
+  --line: #d8dbd0;
+  --muted: #59655d;
+}
+.studio-shell > aside {
+  background: #192d25;
+}
+.studio-shell .font-display {
+  font-family: Mulish, Arial, sans-serif;
+  letter-spacing: -0.045em;
+}
+.studio-shell main h1.font-display {
+  font:
+    500 clamp(2.3rem, 4.5vw, 4.6rem)/1.03 "YG Instrument",
+    Georgia,
+    serif;
+  letter-spacing: -0.04em;
+}
+.studio-header {
+  border-top: 3px solid var(--workspace-accent);
+  border-bottom: 1px solid #cad1c5;
+  padding: 1.25rem 0;
+  margin-bottom: 1.4rem;
+}
+.studio-header p {
+  max-width: 52ch;
+  margin-top: 0.5rem;
+  color: #546156;
+}
+.studio-header .view-site {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.6rem 1rem;
+  gap: 0.5rem;
+  border: 1px solid #a4ad9f;
+  background: white;
+  font-weight: 650;
+  font-size: 0.92rem;
+}
+.studio-navigation {
+  margin-bottom: 1.3rem;
+}
+.studio-tabs {
+  display: flex;
+  gap: 0 0.25rem;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+  padding-bottom: 0.4rem;
+}
+.studio-navigation a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0.45rem 0.7rem;
+  font:
+    650 0.88rem/1.3 Mulish,
+    Arial,
+    sans-serif;
+}
+.studio-navigation a:hover {
+  background: #e7eadf;
+}
+.studio-navigation a[aria-current="page"] {
+  color: white;
+  background: #25372e;
+}
+.studio-sections {
+  display: none;
+}
+.studio-overview {
+  padding-bottom: 1.3rem;
+  border-bottom: 1px solid var(--line);
+}
+.studio-business {
+  display: grid;
+  background: white;
+  overflow: hidden;
+  border: 1px solid var(--line);
+}
+.studio-business img {
+  width: 100%;
+  height: clamp(6rem, 10vw, 9rem);
+  object-fit: cover;
+}
+.studio-business > div {
+  padding: 1rem 1.25rem 1.3rem;
+}
+.studio-business h2 {
+  font:
+    500 2.25rem/1.15 "YG Instrument",
+    Georgia,
+    serif;
+}
+.studio-business:hover h2 {
+  text-decoration: underline;
+  text-underline-offset: 0.14em;
+}
+.studio-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  border-top: 1px solid var(--line);
+  margin-top: 1rem;
+  padding-top: 0.75rem;
+}
+.studio-metrics dt {
+  color: var(--muted);
+  font-size: 0.85rem;
+}
+.studio-metrics dd {
+  font-weight: 750;
+  font-size: 1.35rem;
+}
+.admin-entry {
+  background: #faf9f4;
+}
+.admin-entry-brand {
+  background:
+    linear-gradient(0deg, #10291bd4, #162a214d 65%),
+    url("/images/brand/coast.webp") 62% center/cover;
+  color: white;
+}
+.admin-entry-card {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  padding: clamp(0.4rem, 3vw, 2.2rem);
+}
+.admin-entry-card h2 {
+  font:
+    400 clamp(2.65rem, 5vw, 4.4rem)/1.03 "YG Instrument",
+    Georgia,
+    serif;
+  letter-spacing: -0.04em;
+}
+.admin-portal-buttons {
+  gap: 0.1rem;
+  border-top: 1px solid #c7caba;
+}
+.admin-portal-buttons button[data-portal] {
+  position: relative;
+  background: transparent;
+  color: #26362b;
+  gap: 0.9rem;
+  border: 0;
+  border-radius: 0;
+  border-bottom: 1px solid #c7caba;
+  padding: 0.65rem 0;
+  font-size: 1.15rem;
+}
+.admin-portal-buttons button[data-portal]:hover {
+  background: #eceee2;
+}
+.admin-portal-buttons button img {
+  width: 3.8rem;
+  height: 3rem;
+  object-fit: cover;
+}
+@media (max-width: 48rem) {
+  .studio-tabs {
+    display: none;
+  }
+  .studio-sections {
+    display: block;
+    border: 1px solid #c8cfc2;
+    background: white;
+  }
+  .studio-sections summary {
+    min-height: 48px;
+    align-content: center;
+    padding: 0.5rem 0.8rem;
+    cursor: pointer;
+    font-weight: 650;
+  }
+  .studio-sections > div {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0.25rem;
+    padding: 0.4rem;
+  }
+  .admin-entry {
+    display: block;
+  }
+  .admin-entry-brand {
+    min-height: 0;
+    padding: 1rem 1.2rem;
+    background: #1d3329;
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+  }
+  .admin-entry-brand > div {
+    display: none;
+  }
+  .admin-entry-brand > a:last-child {
+    font-size: 0.85rem;
+    align-self: auto;
+  }
+  .admin-entry-panel {
+    padding: clamp(1.4rem, 7vw, 3rem) 1.2rem;
+  }
+}
+
+/* Admin polish: a quieter canvas with clearer hierarchy on touch screens. */
+.studio-shell {
+  background: #f1f3ed;
+  color: #1d2b24;
+  --line: #d7ded4;
+  --muted: #617067;
+}
+
+.studio-shell > aside {
+  background: linear-gradient(180deg, #173126, #10251d);
+  box-shadow: 0.8rem 0 2.5rem rgb(16 37 29 / 12%);
+}
+
+.studio-header {
+  margin-bottom: 1.8rem;
+  padding: 1.5rem 0;
+  border-top: 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.studio-header h1 {
+  letter-spacing: -0.05em;
+}
+
+.studio-header .view-site {
+  border-color: var(--line);
+  border-radius: 999px;
+  box-shadow: 0 0.5rem 1.2rem rgb(30 43 36 / 5%);
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.studio-header .view-site:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 0.8rem 1.6rem rgb(30 43 36 / 9%);
+}
+
+.studio-navigation {
+  margin-bottom: 1.8rem;
+}
+
+.studio-tabs {
+  gap: 0.35rem;
+  border-bottom: 0;
+  padding: 0.3rem;
+  border-radius: 0.9rem;
+  background: #e7ece4;
+}
+
+.studio-navigation a {
+  border-radius: 0.65rem;
+  transition:
+    background 180ms ease,
+    color 180ms ease,
+    transform 180ms ease;
+}
+
+.studio-navigation a:hover {
+  background: #fff;
+  transform: translateY(-1px);
+}
+
+.studio-navigation a[aria-current="page"] {
+  background: #1d382b;
+  box-shadow: 0 0.5rem 1rem rgb(29 56 43 / 14%);
+}
+
+.studio-business {
+  border: 0;
+  border-radius: 1rem;
+  box-shadow: 0 0.8rem 2rem rgb(31 48 39 / 6%);
+  transition:
+    transform 200ms ease,
+    box-shadow 200ms ease;
+}
+
+.studio-business:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 1.2rem 2.4rem rgb(31 48 39 / 11%);
+}
+
+.studio-business img {
+  height: clamp(7rem, 12vw, 10rem);
+}
+
+.studio-metrics {
+  border-top-color: var(--line);
+}
+
+.admin-entry {
+  background: #f1f3ed;
+}
+
+.admin-entry-brand {
+  position: relative;
+  overflow: hidden;
+  background:
+    linear-gradient(0deg, rgb(12 35 26 / 87%), rgb(15 48 35 / 35%)),
+    url("/images/brand/coast.webp") 62% center / cover;
+}
+
+.admin-entry-brand::after {
+  position: absolute;
+  right: -10rem;
+  bottom: -10rem;
+  width: 28rem;
+  height: 28rem;
+  border: 1px solid rgb(255 255 255 / 18%);
+  border-radius: 50%;
+  box-shadow:
+    0 0 0 4rem rgb(255 255 255 / 4%),
+    0 0 0 8rem rgb(255 255 255 / 3%);
+  content: "";
+}
+
+.admin-entry-card {
+  width: min(100%, 32rem);
+  padding: clamp(1.6rem, 4vw, 3rem);
+  border: 1px solid #d8ded5;
+  border-radius: 1.35rem;
+  background: #fff;
+  box-shadow: 0 1.5rem 3rem rgb(23 37 30 / 8%);
+}
+
+.admin-portal-buttons {
+  gap: 0.55rem;
+  margin-top: 1.75rem;
+  border-top: 0;
+}
+
+.admin-portal-buttons button[data-portal] {
+  min-height: 60px;
+  padding: 0.8rem 1rem;
+  border: 1px solid var(--line);
+  border-radius: 0.8rem;
+  background: #f7f9f5;
+  transition:
+    transform 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease;
+}
+
+.admin-portal-buttons button[data-portal]:hover {
+  border-color: currentColor;
+  box-shadow: 0 0.6rem 1.2rem rgb(30 43 36 / 8%);
+  transform: translateY(-2px);
+}
+.booking-calendar {
+  display: grid;
+  gap: 1.4rem;
+}
+.booking-calendar-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.booking-calendar-head h2,
+.booking-calendar > h2 {
+  font-size: 1.4rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+}
+.booking-calendar-head nav {
+  display: flex;
+  gap: 0.5rem;
+}
+.booking-calendar-head a,
+.booking-actions button,
+.booking-inventory button {
+  min-height: 44px;
+  padding: 0.6rem 1rem;
+  border-radius: 999px;
+  background: #20382f;
+  color: white;
+  font-weight: 700;
+}
+.booking-days {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 0.45rem;
+}
+.booking-day {
+  min-height: 90px;
+  padding: 0.55rem;
+  border: 1px solid #e4e9e4;
+  border-radius: 0.8rem;
+  background: #fafbf9;
+  display: grid;
+  align-content: start;
+  gap: 0.3rem;
+  overflow: hidden;
+}
+.booking-chip {
+  display: inline-block;
+  width: fit-content;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  padding: 0.2rem 0.45rem;
+  border-radius: 0.4rem;
+  background: #fff0d0;
+  color: #6a4b0d;
+  font-size: 0.72rem;
+  font-weight: 700;
+}
+.booking-chip.confirmed,
+.booking-chip.checked_in {
+  background: #d8eee0;
+  color: #225c36;
+}
+.booking-chip.blocked {
+  background: #e9e4ef;
+  color: #604b7e;
+}
+.booking-list {
+  display: grid;
+  gap: 0.75rem;
+}
+.booking-record {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  padding: 1.2rem;
+  border: 1px solid #e4e9e4;
+  border-radius: 1rem;
+}
+.booking-record p {
+  margin: 0.35rem 0;
+  color: #58645d;
+}
+.booking-actions,
+.booking-inventory form {
+  display: flex;
+  align-items: end;
+  gap: 0.65rem;
+  flex-wrap: wrap;
+}
+.booking-actions select,
+.booking-inventory :is(select, input) {
+  min-height: 44px;
+  padding: 0.5rem 0.7rem;
+  border: 1px solid #ccd5ce;
+  border-radius: 0.6rem;
+  background: white;
+}
+.booking-inventory {
+  display: grid;
+  gap: 0.7rem;
+}
+.booking-inventory details {
+  padding: 1rem;
+  border: 1px solid #e4e9e4;
+  border-radius: 0.8rem;
+}
+.booking-inventory summary {
+  cursor: pointer;
+  font-weight: 800;
+}
+.booking-inventory form {
+  padding-top: 1rem;
+}
+@media (max-width: 700px) {
+  .booking-days {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .booking-day {
+    min-height: 70px;
+  }
+}

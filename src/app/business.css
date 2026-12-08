@@ -1,0 +1,742 @@
+@font-face {
+  font-family: "YG Instrument";
+  src: url("/fonts/Instrument-Serif.woff2") format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "YG Playfair";
+  src: url("/fonts/Playfair-Display-Italic.woff2") format("woff2");
+  font-weight: 700;
+  font-style: italic;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "YG Cormorant";
+  src: url("/fonts/Cormorant-Garamond.woff2") format("woff2");
+  font-weight: 500 600;
+  font-display: swap;
+}
+
+.business-site {
+  --frame: 77rem;
+  --action-bg: var(--business-accent);
+  --action-text: var(--business-dark);
+  background: var(--business-paper);
+  color: var(--business-ink);
+  min-height: 100svh;
+  overflow-wrap: anywhere;
+}
+
+.theme-villa {
+  --business-accent: #e6dcc7;
+  --business-display: "YG Cormorant", Georgia, serif;
+  --business-weight: 500;
+  --business-paper: #fafaf8;
+  --business-light: #fff;
+  --business-ink: #191919;
+  --business-dark: #191919;
+  --business-edge: #d6d4cf;
+  --business-muted: #565552;
+  --action-bg: #191919;
+  --action-text: white;
+  font-family: Helvetica, Arial, sans-serif;
+}
+.theme-restaurant {
+  --business-accent: #ffd8ab;
+  --business-display: "Redressed", Georgia, serif;
+  --business-weight: 400;
+  --business-style: normal;
+  --business-paper: #fff;
+  --business-light: #fff;
+  --business-ink: #1c1815;
+  --business-dark: #21201c;
+  --business-edge: #dedbd7;
+  --business-muted: #5f5b58;
+  --action-bg: #237972;
+  --action-text: #fff;
+  font-family: "Mulish", Arial, sans-serif;
+}
+.theme-cosmetics {
+  --business-accent: #d9b660;
+  --business-display: "Old Standard TT", Georgia, serif;
+  --business-weight: 400;
+  --business-ink: #211b16;
+  --business-paper: #fffefd;
+  --business-light: #fff;
+  --business-dark: #24211c;
+  --business-edge: #dfdbd4;
+  --business-muted: #625c56;
+  --action-bg: #211b16;
+  --action-text: #fff;
+  font-family: "Old Standard TT", Georgia, serif;
+}
+.business-frame {
+  width: min(100% - clamp(2rem, 7vw, 7rem), var(--frame));
+  margin-inline: auto;
+}
+
+.business-header .business-frame {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+}
+
+.business-navigation a,
+.business-footer nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+
+.business-navigation a:hover,
+.business-footer nav a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.35em;
+}
+
+.business-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: var(--business-paper);
+  border-bottom: 1px solid var(--business-edge);
+}
+
+.business-header .business-frame {
+  min-height: 5rem;
+}
+
+.business-wordmark {
+  display: inline-flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: 44px;
+  width: max-content;
+  font: var(--business-style, normal) var(--business-weight) 2rem/0.96 var(--business-display);
+  letter-spacing: -0.03em;
+}
+
+.business-wordmark span {
+  font:
+    700 0.66rem/1.3 ui-sans-serif,
+    system-ui,
+    sans-serif;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin-bottom: 0.3rem;
+}
+
+.business-navigation {
+  display: flex;
+  align-items: center;
+  gap: clamp(0.75rem, 2.2vw, 1.8rem);
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.business-kicker {
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+}
+
+.business-hero h1,
+.business-page-heading h1,
+.business-detail h1,
+.business-section-heading h2,
+.business-contact h2,
+.business-card-copy :is(h2, h3) {
+  font-family: var(--business-display);
+  font-style: var(--business-style, normal);
+  font-weight: var(--business-weight);
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+  line-height: 1;
+}
+
+.business-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+}
+
+.business-action {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: center;
+  padding: 0.65rem 1.15rem;
+  border: 1px solid transparent;
+  background: var(--action-bg);
+  color: var(--action-text);
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.business-action:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.business-action-secondary {
+  border-color: currentColor;
+  color: inherit;
+  background: transparent;
+}
+
+.theme-restaurant .business-action {
+  border-radius: 999px;
+}
+.theme-cosmetics .business-action {
+  border-radius: 0.2rem;
+}
+
+.business-hero a:focus-visible,
+.business-footer a:focus-visible {
+  outline-color: var(--business-accent);
+}
+
+.business-section-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 1rem;
+  margin-bottom: 1.8rem;
+}
+
+.business-section-heading h2 {
+  font-size: clamp(2.7rem, 5.5vw, 5rem);
+}
+.business-section-heading a,
+.business-back {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+}
+
+.business-page-heading {
+  background: var(--business-dark);
+  color: var(--business-light);
+  padding-block: clamp(2.5rem, 7vw, 6rem);
+}
+
+.business-page-heading .business-kicker {
+  color: var(--business-accent);
+}
+.business-page-heading h1,
+.business-detail h1 {
+  font-size: clamp(3.15rem, 7vw, 6.75rem);
+  margin-top: 0.65rem;
+}
+.business-page-heading p + h1 + p {
+  margin-top: 1rem;
+  max-width: 44rem;
+}
+
+.business-page-body {
+  padding-block: clamp(2rem, 5vw, 4.5rem) clamp(3rem, 7vw, 6rem);
+  min-height: 14rem;
+}
+
+.business-card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
+  gap: clamp(0.9rem, 3vw, 1.8rem);
+}
+
+.business-product-card {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--business-edge);
+  background: var(--business-light);
+  min-width: 0;
+}
+
+.business-card-cover {
+  width: 100%;
+  aspect-ratio: 4 / 3;
+  height: auto;
+  object-fit: cover;
+  background: var(--business-paper);
+}
+
+.theme-cosmetics .catalogue-card .business-card-cover {
+  aspect-ratio: 1;
+}
+.catalogue-card:hover {
+  border-color: var(--business-ink);
+}
+.catalogue-card:hover .business-card-meta span:last-child {
+  text-decoration: underline;
+}
+
+.business-card-copy {
+  flex: 1;
+  padding: clamp(1rem, 3vw, 1.65rem);
+}
+
+.business-card-copy :is(h2, h3) {
+  font-size: clamp(1.75rem, 3.4vw, 2.6rem);
+}
+.business-card-copy p,
+.business-detail-copy dd {
+  color: var(--business-muted);
+}
+
+.business-card-meta {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem;
+  border-top: 1px solid var(--business-edge);
+  margin-top: 1rem;
+  padding-top: 1rem;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+
+.business-filter {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  border: 1px solid var(--business-edge);
+  padding: 0.45rem 0.85rem;
+}
+
+.business-filter[aria-current="page"] {
+  background: var(--business-dark);
+  color: var(--business-light);
+}
+
+.business-detail {
+  display: grid;
+  align-items: start;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: clamp(1.2rem, 5.5vw, 5.5rem);
+  padding-block: clamp(2rem, 6vw, 5rem);
+}
+
+.business-detail-gallery {
+  grid-column: 2;
+}
+.business-detail-copy {
+  max-width: 40rem;
+}
+
+.editorial-gallery {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: clamp(0.5rem, 1.5vw, 1rem);
+}
+
+.editorial-gallery figure {
+  margin: 0;
+  min-width: 0;
+}
+.editorial-gallery figure:first-child {
+  grid-column: 1 / -1;
+}
+.editorial-gallery img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+}
+.promotion-gallery img {
+  aspect-ratio: 4 / 3;
+}
+
+.business-contact {
+  display: grid;
+  align-items: start;
+  justify-content: space-between;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 2rem;
+  border: 1px solid var(--business-edge);
+  background: var(--business-light);
+  padding: clamp(1.2rem, 4vw, 3rem);
+}
+
+.business-contact h2 {
+  font-size: clamp(2rem, 4vw, 3.5rem);
+}
+
+.business-footer {
+  background: var(--business-dark);
+  color: var(--business-light);
+  padding-block: clamp(2rem, 5vw, 4.2rem);
+}
+
+.business-footer .business-frame {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1.15rem 2rem;
+}
+
+.business-footer nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 1rem;
+  font-size: 0.875rem;
+}
+
+.admin-entry {
+  min-height: 100svh;
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  background: #f8f6ee;
+}
+
+.admin-entry-brand {
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 3rem;
+  padding: clamp(1.5rem, 5vw, 5rem);
+  background:
+    repeating-radial-gradient(circle at 98% 92%, transparent 0 1.95rem, #ffd7331f 2rem 2.05rem),
+    linear-gradient(145deg, #171814, #292d1c);
+  color: white;
+}
+
+.admin-entry-brand h1 {
+  font-family: "YG Instrument", Georgia, serif;
+  font-size: clamp(3.8rem, 7vw, 7.5rem);
+  letter-spacing: -0.025em;
+  line-height: 0.9;
+}
+
+.admin-entry-kicker {
+  color: var(--brand);
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+}
+
+.admin-entry-brand > a:last-child {
+  align-self: flex-start;
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.admin-entry-brand a:focus-visible {
+  outline-color: var(--brand);
+}
+
+.admin-entry-panel {
+  display: grid;
+  place-items: center;
+  padding: clamp(1rem, 5vw, 4rem);
+}
+
+.admin-entry-card {
+  width: min(100%, 29rem);
+  border: 1px solid var(--line);
+  background: white;
+  box-shadow: 0 1.2rem 4rem #1818140e;
+  border-radius: 1.4rem;
+  padding: clamp(1.25rem, 4vw, 2.5rem);
+}
+
+.admin-entry-card h2 {
+  font-size: clamp(1.6rem, 4vw, 2.25rem);
+  line-height: 1.1;
+  font-weight: 750;
+  letter-spacing: -0.04em;
+}
+.admin-portal-buttons {
+  display: grid;
+  gap: 0.7rem;
+  margin-block: 1.5rem 0.6rem;
+}
+
+.admin-portal-buttons button {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  padding: 0.75rem 1rem;
+  min-height: 52px;
+  border: 1px solid transparent;
+  border-radius: 0.7rem;
+  font-weight: 700;
+  text-align: left;
+  cursor: pointer;
+}
+
+.admin-portal-buttons button[data-portal="villa"] {
+  background: #e5eee2;
+  color: #244536;
+}
+.admin-portal-buttons button[data-portal="restaurant"] {
+  background: #f8e8db;
+  color: #632c1d;
+}
+.admin-portal-buttons button[data-portal="cosmetics"] {
+  background: #f2e8f3;
+  color: #572d5d;
+}
+.admin-portal-buttons button:hover {
+  border-color: currentColor;
+}
+
+.admin-entry-back {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  color: var(--muted);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+  cursor: pointer;
+}
+
+@media (max-width: 53rem) {
+  .business-navigation {
+    display: none;
+  }
+}
+
+@media (max-width: 43rem) {
+  .business-header .business-frame {
+    min-height: 4.25rem;
+  }
+  .business-contact,
+  .business-detail {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .business-detail-gallery {
+    grid-column: auto;
+    grid-row: 2;
+  }
+  .admin-entry {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .admin-entry-brand {
+    gap: 1.6rem;
+    padding-bottom: 0.85rem;
+  }
+  .admin-entry-brand h1 {
+    font-size: clamp(2.8rem, 9vw, 4.6rem);
+  }
+  .admin-entry-panel {
+    display: block;
+  }
+  .admin-entry-card {
+    margin-inline: auto;
+  }
+}
+
+/* Shared interaction language: quiet chrome, strong hierarchy, and generous touch targets. */
+.business-site {
+  --business-edge: color-mix(in srgb, var(--business-ink) 13%, transparent);
+  --business-muted: color-mix(in srgb, var(--business-ink) 62%, transparent);
+}
+
+.business-header {
+  border-bottom: 1px solid color-mix(in srgb, var(--business-edge) 72%, transparent);
+  background: color-mix(in srgb, var(--business-paper) 88%, transparent);
+  box-shadow: 0 0.7rem 2rem rgb(20 20 18 / 3%);
+  backdrop-filter: blur(18px);
+}
+
+.business-header .business-frame {
+  min-height: 5.6rem;
+}
+
+.business-wordmark {
+  transition:
+    opacity 180ms ease,
+    transform 180ms ease;
+}
+
+.business-wordmark:hover {
+  opacity: 0.78;
+  transform: translateY(-1px);
+}
+
+.business-navigation a,
+.business-footer nav a {
+  position: relative;
+  text-decoration: none;
+}
+
+.business-navigation a::after {
+  position: absolute;
+  right: 0;
+  bottom: 0.35rem;
+  left: 0;
+  height: 1px;
+  background: currentColor;
+  content: "";
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform 200ms ease;
+}
+
+.business-navigation a:hover::after,
+.business-navigation a[aria-current="page"]::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+.business-action {
+  min-height: 48px;
+  border-radius: 999px;
+  padding-inline: 1.35rem;
+  box-shadow: 0 0.65rem 1.3rem rgb(20 20 18 / 8%);
+  transition:
+    transform 180ms ease,
+    box-shadow 180ms ease,
+    background 180ms ease;
+}
+
+.business-action:hover {
+  text-decoration: none;
+  transform: translateY(-2px);
+  box-shadow: 0 0.9rem 1.7rem rgb(20 20 18 / 12%);
+}
+
+.business-action-secondary {
+  box-shadow: none;
+}
+
+.business-section-heading {
+  align-items: end;
+  margin-bottom: 1.35rem;
+  padding-bottom: 0.9rem;
+  border-bottom: 1px solid var(--business-edge);
+}
+
+.business-section-heading h2 {
+  margin: 0;
+  font-size: clamp(2.4rem, 5vw, 4.6rem);
+}
+
+.business-section-heading a,
+.business-back {
+  color: var(--business-muted);
+  font-size: 0.9rem;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.business-section-heading a:hover,
+.business-back:hover {
+  color: var(--business-ink);
+}
+
+.business-page-heading {
+  min-height: clamp(18rem, 35vw, 33rem);
+  align-content: end;
+  padding-block: clamp(3.5rem, 8vw, 6.5rem);
+}
+
+.business-page-heading::before {
+  background: linear-gradient(180deg, rgb(0 0 0 / 15%), rgb(0 0 0 / 63%));
+}
+
+.business-page-heading h1 {
+  max-width: 11ch;
+  font-size: clamp(3.8rem, 8vw, 7.2rem);
+}
+
+.business-page-body {
+  padding-block: clamp(3rem, 6vw, 6rem) clamp(4rem, 9vw, 8rem);
+}
+
+.business-product-card,
+.business-contact {
+  border-color: var(--business-edge);
+  border-radius: 1.2rem;
+  box-shadow: 0 0.8rem 2rem rgb(20 20 18 / 4%);
+}
+
+.business-card-grid {
+  gap: clamp(1.2rem, 2.6vw, 2rem);
+}
+
+.business-card-cover {
+  transition: transform 400ms cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+
+.business-product-card,
+.entry-card {
+  transition:
+    transform 220ms ease,
+    box-shadow 220ms ease,
+    border-color 220ms ease;
+}
+
+.business-product-card:hover,
+.entry-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 1.25rem 2.7rem rgb(20 20 18 / 9%);
+}
+
+.business-product-card:hover .business-card-cover {
+  transform: scale(1.035);
+}
+
+.business-card-copy {
+  padding: clamp(1.1rem, 3vw, 1.65rem);
+}
+
+.business-contact {
+  padding: clamp(1.35rem, 4vw, 3.4rem);
+}
+
+.business-footer {
+  border-top: 1px solid rgb(255 255 255 / 8%);
+}
+
+@media (max-width: 53rem) {
+  .business-header .business-frame {
+    min-height: 4.8rem;
+  }
+
+  .business-navigation {
+    display: none;
+  }
+
+  .food-header .menu-trigger,
+  .beauty-header .menu-trigger {
+    display: inline-flex;
+  }
+
+  .food-header .business-frame,
+  .beauty-header .business-frame {
+    grid-template-columns: auto 1fr auto;
+  }
+}
+
+@media (max-width: 43rem) {
+  .business-page-heading {
+    min-height: 20rem;
+  }
+
+  .business-page-heading h1 {
+    font-size: clamp(3.4rem, 14vw, 5.6rem);
+  }
+
+  .business-contact {
+    border-radius: 1rem;
+  }
+}

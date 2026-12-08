@@ -1,0 +1,520 @@
+/* Catalogue entries use the site's own type and space, while prices and actions keep the same reading order. */
+.entry-card {
+  display: flex;
+  flex-direction: column;
+  color: var(--business-ink);
+  position: relative;
+  min-width: 0;
+  overflow-wrap: anywhere;
+  scroll-margin-top: 12rem;
+}
+.entry-card:focus-visible {
+  outline: 3px solid #008780;
+  outline-offset: 4px;
+}
+.entry-image {
+  overflow: hidden;
+  background: var(--business-paper);
+}
+.entry-image img {
+  width: 100%;
+  height: auto;
+  display: block;
+  aspect-ratio: 4/3;
+  object-fit: cover;
+}
+.entry-copy {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 1.05rem 0 0.9rem;
+  gap: 0.52rem;
+}
+.entry-copy h3 {
+  font: var(--business-weight) clamp(1.5rem, 2.2vw, 2.5rem)/1.06 var(--business-display);
+  letter-spacing: -0.035em;
+}
+.entry-copy .entry-label,
+.item-name .entry-label {
+  font:
+    650 0.8rem/1.35 Mulish,
+    Arial,
+    sans-serif;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+.entry-summary {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  line-height: 1.52;
+  color: var(--business-muted);
+}
+.entry-bottom {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.4rem 0.75rem;
+  flex-wrap: wrap;
+  width: 100%;
+  margin-top: auto;
+  padding-top: 0.65rem;
+}
+.entry-open,
+.item-return {
+  text-decoration: underline;
+  text-underline-offset: 0.27em;
+  font-size: 0.9rem;
+  font-weight: 650;
+}
+.entry-card:hover .entry-open {
+  text-decoration-thickness: 2px;
+}
+.entry-status,
+.stock-label {
+  text-transform: capitalize;
+  font:
+    600 0.88rem/1.4 Mulish,
+    Arial,
+    sans-serif;
+}
+.item-price {
+  display: inline-flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.28rem 0.65rem;
+  font:
+    500 1rem/1.45 Mulish,
+    Arial,
+    sans-serif;
+}
+.item-price strong {
+  font-weight: 750;
+}
+.item-price del,
+.item-price small {
+  font-size: 0.86em;
+  color: var(--business-muted);
+}
+.entry-villa,
+.promotion-entry {
+  border-bottom: 1px solid var(--business-edge);
+}
+.entry-facts {
+  line-height: 1.55;
+  font-size: 0.94rem;
+}
+.theme-villa .catalogue-results .entry-villa:has(.entry-image) {
+  display: grid;
+  grid-template-columns: minmax(0, 1.13fr) minmax(0, 0.87fr);
+  gap: clamp(1.5rem, 5vw, 6rem);
+  align-items: center;
+  padding-block: 1rem;
+}
+.theme-villa .catalogue-results .entry-villa:nth-child(even) .entry-image {
+  grid-area: 1/2;
+}
+.theme-villa .catalogue-results .entry-villa:nth-child(even) .entry-copy {
+  grid-area: 1/1;
+}
+.theme-villa .catalogue-results .entry-villa .entry-copy h3 {
+  font-size: clamp(2.4rem, 4vw, 4.5rem);
+}
+.entry-cosmetics .entry-image {
+  background: #f7f5ef;
+}
+.entry-cosmetics .entry-image img {
+  aspect-ratio: 1;
+  object-fit: contain;
+}
+.entry-cosmetics .entry-copy h3,
+.theme-cosmetics .promotion-entry h3 {
+  font:
+    500 clamp(1.15rem, 1.65vw, 1.55rem)/1.22 Cinzel,
+    Georgia,
+    serif;
+}
+.entry-cosmetics .entry-bottom {
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.entry-cosmetics .entry-summary {
+  font-size: 1rem;
+}
+.food-menu {
+  grid-template-columns: minmax(0, 1fr);
+}
+.food-menu section > h2 {
+  text-align: left;
+  margin-bottom: 1rem;
+}
+.food-menu ul {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0 clamp(1.25rem, 4vw, 3.5rem);
+}
+.food-menu .entry-restaurant {
+  padding: 0.95rem 0;
+}
+.food-menu .entry-restaurant:has(.entry-image) {
+  display: grid;
+  grid-template-columns: clamp(5.5rem, 10vw, 8.5rem) minmax(0, 1fr);
+  gap: 1rem;
+  align-items: start;
+}
+.food-menu .entry-image img {
+  aspect-ratio: 1;
+  object-fit: cover;
+}
+.entry-restaurant .entry-copy h3 {
+  font:
+    750 clamp(1.2rem, 1.7vw, 1.6rem)/1.2 Mulish,
+    Arial,
+    sans-serif;
+}
+.food-menu .entry-copy {
+  padding: 0;
+  gap: 0.45rem;
+}
+.item-page {
+  padding-block: 0.9rem clamp(3.5rem, 7vw, 7rem);
+  overflow-wrap: anywhere;
+}
+.item-trail {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  font:
+    550 0.9rem/1.5 Mulish,
+    Arial,
+    sans-serif;
+  color: var(--business-muted);
+  margin-bottom: clamp(1rem, 2.6vw, 2.6rem);
+}
+.item-trail a,
+.item-return {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+}
+.item-trail a:hover {
+  text-decoration: underline;
+}
+.item-spread {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
+  grid-template-areas: "gallery name" "gallery buy" "gallery info";
+  gap: 1.2rem clamp(2rem, 5.2vw, 6rem);
+  align-content: start;
+  align-items: start;
+}
+.item-spread.text-only {
+  display: block;
+  max-width: 50rem;
+  margin-inline: auto;
+}
+.text-only .item-buy,
+.text-only .item-information {
+  margin-top: 1.4rem;
+}
+.item-name {
+  grid-area: name;
+}
+.item-name h1 {
+  font: var(--business-weight) clamp(2.65rem, 4.6vw, 5rem)/1.02 var(--business-display);
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+.item-name p:not(.entry-label) {
+  margin: 0.8rem 0 0;
+  color: var(--business-muted);
+  font-size: 1.08rem;
+  white-space: pre-line;
+}
+.item-name .entry-label {
+  margin-bottom: 0.7rem;
+}
+.item-buy {
+  grid-area: buy;
+}
+.item-buy .item-price,
+.promotion-value {
+  font:
+    650 clamp(1.2rem, 2.3vw, 1.75rem)/1.35 Mulish,
+    Arial,
+    sans-serif;
+}
+.item-buy .business-action {
+  margin-top: 1rem;
+  margin-right: 0.6rem;
+}
+.option-panel,
+.item-information > section,
+.item-information > details,
+.room-facts {
+  border-top: 1px solid var(--business-edge);
+}
+.option-panel,
+.item-information > section {
+  padding-top: 1.15rem;
+}
+.option-label {
+  display: grid;
+  gap: 0.5rem;
+  font-weight: 650;
+}
+.option-label select {
+  display: block;
+  width: 100%;
+  max-width: 28rem;
+  min-height: 46px;
+  background: var(--business-light);
+  border: 1px solid var(--business-edge);
+  padding: 0.45rem 0.75rem;
+}
+.item-offer {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0.45rem 1rem;
+}
+.option-label + .item-offer {
+  margin-top: 1rem;
+}
+.item-offer > p,
+.item-offer dl {
+  flex-basis: 100%;
+}
+.item-reference {
+  color: var(--business-muted);
+  font-size: 0.88rem;
+}
+.item-information {
+  grid-area: info;
+  min-width: 0;
+}
+.item-information h2 {
+  font: var(--business-weight) clamp(1.6rem, 2.4vw, 2.5rem)/1.2 var(--business-display);
+  margin-bottom: 0.75rem;
+}
+.item-information p,
+.room-book > p {
+  white-space: pre-line;
+  line-height: 1.65;
+}
+.item-information section {
+  margin-bottom: 1.1rem;
+}
+.item-information summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  min-height: 50px;
+  cursor: pointer;
+  font-weight: 650;
+  list-style: none;
+}
+.item-information summary::-webkit-details-marker {
+  display: none;
+}
+.item-information summary::after {
+  content: "+";
+  font:
+    1.3rem Arial,
+    sans-serif;
+}
+.item-information details[open] summary::after {
+  content: "−";
+}
+.item-information details p {
+  padding-bottom: 1.1rem;
+}
+.item-return {
+  margin-top: 0.8rem;
+}
+.room-facts > div,
+.option-attributes > div {
+  display: grid;
+  grid-template-columns: minmax(6rem, 0.8fr) minmax(0, 1.2fr);
+  gap: 1rem;
+  padding: 0.55rem 0;
+  border-bottom: 1px solid var(--business-edge);
+}
+.room-facts dt,
+.option-attributes dt {
+  color: var(--business-muted);
+}
+.item-gallery {
+  grid-area: gallery;
+  position: sticky;
+  top: 7.5rem;
+  min-width: 0;
+}
+.gallery-main {
+  display: block;
+  position: relative;
+  cursor: zoom-in;
+  width: 100%;
+  background: #f1efe9;
+}
+.gallery-main img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1.15;
+  max-height: 65svh;
+  object-fit: contain;
+}
+.theme-villa .gallery-main img {
+  aspect-ratio: 1.4;
+}
+.gallery-expand {
+  position: absolute;
+  bottom: 0.75rem;
+  right: 0.75rem;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  background: #fff;
+  color: #171714;
+  box-shadow: 0 2px 12px #0002;
+}
+.photo-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin-top: 0.65rem;
+}
+.photo-strip button {
+  width: clamp(48px, 5.2vw, 76px);
+  aspect-ratio: 1;
+  cursor: pointer;
+  padding: 3px;
+  border: 1px solid transparent;
+}
+.photo-strip button[aria-pressed="true"] {
+  border: 2px solid var(--business-ink);
+}
+.photo-strip img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.photo-shade {
+  position: fixed;
+  inset: 0;
+  background: #121512ee;
+  z-index: 80;
+}
+.photo-viewer {
+  position: fixed;
+  inset: 0;
+  z-index: 81;
+  color: white;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  align-items: center;
+  justify-items: center;
+  gap: 0.8rem;
+  padding: clamp(0.8rem, 3vw, 2.5rem);
+  outline: none;
+}
+.photo-viewer > img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.viewer-bar,
+.viewer-controls {
+  width: min(100%, 78rem);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+}
+.viewer-controls {
+  justify-content: center;
+}
+.viewer-bar h2 {
+  font-size: 1.1rem;
+}
+.viewer-controls p {
+  text-align: center;
+  max-width: 48ch;
+  overflow-wrap: anywhere;
+}
+.photo-viewer button {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  background: #343832;
+  border: 1px solid #ffffff70;
+  cursor: pointer;
+}
+.theme-restaurant .business-card-grid,
+.business-frame:has(> .promotion-entry) {
+  align-items: stretch;
+}
+@media (max-width: 48rem) {
+  .item-spread {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-areas: "name" "gallery" "buy" "info";
+    gap: 1.1rem;
+  }
+  .item-gallery {
+    position: static;
+  }
+  .gallery-main img {
+    max-height: 52svh;
+  }
+  .item-trail {
+    margin-bottom: 0.6rem;
+  }
+  .item-name h1 {
+    font-size: clamp(2.4rem, 9vw, 3.8rem);
+  }
+  .theme-villa .catalogue-results .entry-villa:has(.entry-image) {
+    display: flex;
+    gap: 0;
+    align-items: stretch;
+  }
+  .food-menu ul {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .entry-bottom {
+    gap: 0.2rem 0.7rem;
+  }
+  .theme-cosmetics .business-card-grid {
+    gap: 0.8rem;
+  }
+  .entry-card .entry-copy {
+    padding-top: 0.7rem;
+  }
+  .food-menu .entry-restaurant .entry-copy {
+    padding: 0;
+  }
+  .theme-cosmetics .item-gallery img {
+    max-height: 44svh;
+  }
+  .photo-strip {
+    gap: 0.3rem;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .entry-image img,
+  .directory-photo img {
+    transition: transform 0.32s ease;
+  }
+  @media (hover: hover) {
+    .entry-card:hover .entry-image img,
+    .directory-photo:hover img {
+      transform: scale(1.025);
+    }
+  }
+}

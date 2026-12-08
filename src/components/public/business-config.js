@@ -1,0 +1,45 @@
+export const businessThemes = {
+  villa: {
+    name: "Villa",
+    primary: ["Rooms", "/villa/rooms"],
+    navigation: [
+      ["Rooms", "rooms"],
+      ["Facilities", "facilities"],
+      ["Packages", "packages"],
+      ["Offers", "offers"],
+      ["Events", "events"],
+      ["Gallery", "gallery"],
+      ["About", "about"],
+      ["Contact", "contact"],
+    ],
+    intro: "Find your room",
+  },
+  restaurant: {
+    name: "Food Hut",
+    primary: ["Browse the menu", "/restaurant/menu"],
+    navigation: [
+      ["Home", ""],
+      ["About", "about"],
+      ["Menu", "menu"],
+      ["Packages", "packages"],
+      ["Offers", "offers"],
+      ["Events", "events"],
+      ["Gallery", "gallery"],
+      ["Contact", "contact"],
+    ],
+    intro: "From the menu",
+  },
+  cosmetics: {
+    name: "Cosmetics",
+    primary: ["Explore products", "/cosmetics/products"],
+    navigation: [
+      ["Products", "products"],
+      ["Bundles", "bundles"],
+      ["Packages", "packages"],
+      ["Offers", "offers"],
+      ["Gallery", "gallery"],
+      ["About", "about"],
+    ],
+    intro: "Explore the collection",
+  },
+};
