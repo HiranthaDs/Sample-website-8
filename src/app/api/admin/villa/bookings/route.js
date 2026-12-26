@@ -3,7 +3,14 @@ import { getAdminSession, getScopedBusiness } from "@/lib/auth/require-admin";
 import { isAllowedRequestOrigin } from "@/lib/security/request-origin";
 import { createClient } from "@/lib/supabase/server";
 
+import { receptionBookingSchema } from "@/features/villa/reception-validation";
+
 const schema = z.discriminatedUnion("action", [
+  z.strictObject({
+    action: z.literal("amount"),
+    booking: z.uuid(),
+    total: z.string().regex(/^\d{1,10}(\.\d{1,2})?$/),
+  }),
   z.strictObject({
     action: z.literal("status"),
     booking: z.uuid(),
@@ -37,7 +44,7 @@ const schema = z.discriminatedUnion("action", [
 export async function POST(request) {
   if (!isAllowedRequestOrigin(request))
     return Response.json({ error: "Origin not allowed." }, { status: 403 });
-  if (Number(request.headers.get("content-length") || 0) > 4096)
+  if (Number(request.headers.get("content-length") || 0) > 16384)
     return Response.json({ error: "Too large." }, { status: 413 });
   const admin = await getAdminSession(await createClient());
   if (admin.denied) return Response.json({ error: "Sign in first." }, { status: 403 });
@@ -52,13 +59,32 @@ export async function POST(request) {
       ))
   )
     return Response.json({ error: "You cannot manage bookings." }, { status: 403 });
+  if (admin.claims.app_metadata?.must_change_password === true)
+    return Response.json({ error: "Change your temporary password first." }, { status: 403 });
   let input;
   try {
-    input = schema.parse(await request.json());
+    const raw = await request.text();
+    if (new TextEncoder().encode(raw).length > 16384)
+      return Response.json({ error: "Too large." }, { status: 413 });
+    const payload = JSON.parse(raw);
+    input =
+      payload.action === "create" ? receptionBookingSchema.parse(payload) : schema.parse(payload);
   } catch {
     return Response.json({ error: "Check the booking details." }, { status: 400 });
   }
   let result;
+  if (input.action === "create") {
+    const { action: _action, key, ...details } = input;
+    result = await admin.supabase.rpc("create_admin_villa_booking", {
+      p_request: details,
+      p_key: key,
+    });
+  }
+  if (input.action === "amount")
+    result = await admin.supabase.rpc("set_villa_booking_amount", {
+      p_booking: input.booking,
+      p_total: input.total,
+    });
   if (input.action === "status")
     result = await admin.supabase.rpc("transition_villa_booking", {
       p_booking: input.booking,
@@ -110,9 +136,14 @@ export async function POST(request) {
         error:
           result.error.code === "23P01"
             ? "Those dates overlap an existing booking or block."
-            : result.error.message,
+            : ["PGRST202", "42883"].includes(result.error.code)
+              ? "The booking database update is required before saving."
+              : "Booking could not be saved. Check rooms, guest capacity and dates, then try again.",
       },
       { status: 400 },
     );
-  return Response.json({ ok: true }, { headers: { "Cache-Control": "private, no-store" } });
+  return Response.json(
+    { ok: true, inquiry: input.action === "create" ? result.data : undefined },
+    { headers: { "Cache-Control": "private, no-store" } },
+  );
 }

@@ -2695,3 +2695,23 @@
     font-size: 0.62rem;
   }
 }
+.stay-calendar-touch-hint {
+  display: none;
+}
+@media (hover: none) and (pointer: coarse) {
+  .stay-date-picker {
+    min-width: 0;
+  }
+  .stay-calendar-grid {
+    grid-template-columns: repeat(7, minmax(44px, 1fr));
+    max-width: 100%;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+  .stay-calendar-touch-hint {
+    display: block;
+    margin-top: 0.6rem;
+    font-size: 0.8rem;
+    color: #635d55;
+  }
+}

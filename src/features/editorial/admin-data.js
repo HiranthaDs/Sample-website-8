@@ -60,34 +60,41 @@ export async function editorCategories(supabase, business) {
   return data;
 }
 
-export async function editorOfferTargets(supabase, business) {
-  const itemType = business.code === "restaurant" ? "restaurant_item" : "cosmetics_product";
-  const [categories, items, rooms] = await Promise.all([
-    supabase
-      .from("catalog_categories")
+async function allOfferRecords(supabase, business, table, itemType) {
+  const rows = [];
+  for (let offset = 0; ; offset += 500) {
+    let query = supabase
+      .from(table)
       .select("id, name, publication_status")
       .eq("business_id", business.id)
       .neq("publication_status", "archived")
-      .order("name"),
-    supabase
-      .from("catalog_items")
-      .select("id, name, category_id, publication_status")
-      .eq("business_id", business.id)
-      .eq("item_type", itemType)
-      .neq("publication_status", "archived")
-      .order("name"),
-    business.code === "villa"
-      ? supabase
-          .from("villa_room_types")
-          .select("id, name, publication_status")
-          .eq("business_id", business.id)
-          .neq("publication_status", "archived")
-          .order("name")
-      : Promise.resolve({ data: [], error: null }),
+      .order("name")
+      .order("id");
+    if (itemType) query = query.eq("item_type", itemType);
+    const { data, error } = await query.range(offset, offset + 499);
+    if (error) throw new Error("Offer records could not be loaded. Try again.");
+    rows.push(...data);
+    if (data.length < 500) return rows;
+  }
+}
+
+export async function editorOfferTargets(supabase, business) {
+  if (business.code === "villa")
+    return {
+      categories: [],
+      items: [],
+      rooms: await allOfferRecords(supabase, business, "villa_room_types"),
+    };
+  const [categories, items] = await Promise.all([
+    allOfferRecords(supabase, business, "catalog_categories"),
+    allOfferRecords(
+      supabase,
+      business,
+      "catalog_items",
+      business.code === "restaurant" ? "restaurant_item" : "cosmetics_product",
+    ),
   ]);
-  if (categories.error || items.error || rooms.error)
-    throw new Error("Offer targets could not be loaded.");
-  return { categories: categories.data ?? [], items: items.data ?? [], rooms: rooms.data ?? [] };
+  return { categories, items, rooms: [] };
 }
 
 export async function editorOfferTarget(supabase, business, offerId) {

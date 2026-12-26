@@ -15,9 +15,9 @@ select 1 / case when
   and not has_table_privilege('public.restaurant_order_rate_events', 'select')
   then 1 else 0 end as anonymous_request_boundary;
 select 1 / case when
-  (select count(*) from public.villa_bookings) = 0
-  and (select count(*) from public.orders) = 0
-  and (select count(*) from public.inquiries) = 0
+  not has_table_privilege('public.villa_bookings', 'select')
+  and not has_table_privilege('public.orders', 'select')
+  and not has_table_privilege('public.inquiries', 'select')
   then 1 else 0 end as anonymous_customer_records_hidden;
 
 set local role authenticated;

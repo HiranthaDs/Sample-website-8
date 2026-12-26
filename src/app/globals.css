@@ -442,3 +442,14 @@ select:focus {
     justify-content: flex-start;
   }
 }
+
+@media (hover: none) and (pointer: coarse) {
+  button,
+  a,
+  summary {
+    touch-action: manipulation;
+  }
+  body :is(input, textarea, select) {
+    font-size: 16px !important;
+  }
+}

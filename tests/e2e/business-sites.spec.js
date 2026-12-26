@@ -85,12 +85,22 @@ test("Villa stay request checks dates and keeps progress when editing", async ({
   const checkIn = new Date(Date.now() + 2 * 86400000).toISOString().slice(0, 10);
   const checkOut = new Date(Date.now() + 4 * 86400000).toISOString().slice(0, 10);
   await page.getByLabel("Check in").fill(checkIn);
+  await expect(page.getByLabel("Check in")).toHaveValue(checkIn);
   await page.getByLabel("Check out").fill(checkOut);
   await page.getByRole("button", { name: "Continue" }).click();
   await expect(page.getByLabel("Full name")).toBeVisible();
   await page.getByRole("button", { name: "Edit stay" }).click();
   await expect(page.getByLabel("Check in")).toHaveValue(checkIn);
   await expect(page.getByLabel("Check out")).toHaveValue(checkOut);
+});
+
+test("Villa dates wait for the interactive form before accepting input", async ({ page }) => {
+  await page.route("**/_next/static/**/*.js", (route) => route.abort());
+  await page.goto("/villa/booking", { waitUntil: "domcontentloaded" });
+  if (!(await page.getByLabel("Room preference").count())) test.skip();
+  await expect(page.getByLabel("Check in")).toBeDisabled();
+  await expect(page.getByLabel("Check out")).toBeDisabled();
+  await expect(page.getByRole("button", { name: "Continue", exact: true })).toBeDisabled();
 });
 
 test("Villa calendar chooses a range and country search saves an international phone", async ({

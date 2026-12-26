@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { MapPin, Phone } from "lucide-react";
@@ -107,6 +108,12 @@ export function RestaurantOrderBoard({ orders, canManage }) {
                 {order.special_instructions && <p>Note: {order.special_instructions}</p>}
               </div>
               <div className="mt-4 flex flex-wrap gap-2">
+                <Link
+                  className="reception-button"
+                  href={`/admin/restaurant/invoices?order=${order.id}`}
+                >
+                  Invoice / PDF
+                </Link>
                 <a
                   className="inline-flex min-h-11 items-center gap-2 rounded-lg border border-[var(--line)] px-3"
                   href={`tel:${order.customer_phone_snapshot}`}

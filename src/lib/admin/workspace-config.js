@@ -9,6 +9,12 @@ export const workspaceConfig = {
     publicHref: "/restaurant",
     modules: [
       {
+        slug: "activity",
+        label: "Activity log",
+        description: "Review saved activity and download a report.",
+        icon: "orders",
+      },
+      {
         slug: "orders",
         label: "Orders",
         description: "Review and follow up saved order requests.",
@@ -74,6 +80,12 @@ export const workspaceConfig = {
     publicHref: "/villa",
     modules: [
       {
+        slug: "activity",
+        label: "Activity log",
+        description: "Review saved activity and download a report.",
+        icon: "orders",
+      },
+      {
         slug: "bookings",
         label: "Bookings",
         description: "Review pending and confirmed stay requests.",
@@ -132,6 +144,12 @@ export const workspaceConfig = {
     softColor: "var(--cosmetics-soft)",
     publicHref: "/cosmetics",
     modules: [
+      {
+        slug: "activity",
+        label: "Activity log",
+        description: "Review saved activity and download a report.",
+        icon: "orders",
+      },
       {
         slug: "orders",
         label: "Orders",

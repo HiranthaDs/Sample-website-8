@@ -14,7 +14,7 @@ function isoDate(year, month, day) {
   return `${year}-${String(month + 1).padStart(2, "0")}-${String(day).padStart(2, "0")}`;
 }
 
-export function StayDatePicker({ checkIn, checkOut, today, onChange }) {
+export function StayDatePicker({ checkIn, checkOut, today, onChange, disabled = false }) {
   const [view, setView] = useState(() => (checkIn || today).slice(0, 7));
   const [year, month] = view.split("-").map(Number);
   const first = new Date(Date.UTC(year, month - 1, 1));
@@ -65,16 +65,19 @@ export function StayDatePicker({ checkIn, checkOut, today, onChange }) {
             type="button"
             aria-label="Previous month"
             onClick={() => move(-1)}
-            disabled={view <= today.slice(0, 7)}
+            disabled={disabled || view <= today.slice(0, 7)}
           >
             <ChevronLeft size={18} />
           </button>
           <strong aria-live="polite">{monthLabel}</strong>
-          <button type="button" aria-label="Next month" onClick={() => move(1)}>
+          <button disabled={disabled} type="button" aria-label="Next month" onClick={() => move(1)}>
             <ChevronRight size={18} />
           </button>
         </div>
       </div>
+      <p className="stay-calendar-touch-hint">
+        Swipe across the dates, or use the date fields below.
+      </p>
       <div className="stay-calendar-grid" role="group" aria-label={monthLabel}>
         {weekdays.map((day) => (
           <span className="stay-calendar-weekday" key={day}>
@@ -86,7 +89,7 @@ export function StayDatePicker({ checkIn, checkOut, today, onChange }) {
             <button
               type="button"
               key={day}
-              disabled={day < today}
+              disabled={disabled || day < today}
               aria-label={new Intl.DateTimeFormat("en", {
                 dateStyle: "full",
                 timeZone: "UTC",

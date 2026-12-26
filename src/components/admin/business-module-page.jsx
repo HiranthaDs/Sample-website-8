@@ -8,7 +8,20 @@ import { requireBusinessAccess } from "@/lib/auth/require-admin";
 import { getWorkspaceConfig } from "@/lib/admin/workspace-config";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import { BookingCalendar } from "@/features/villa/booking-calendar";
+import { ActivityReport } from "@/features/admin/activity-report";
 import { RestaurantOrderBoard } from "@/components/admin/restaurant-order-board";
+
+async function allCalendarRows(makeQuery) {
+  const data = [];
+  for (let from = 0; ; from += 500) {
+    const result = await makeQuery()
+      .order("id")
+      .range(from, from + 499);
+    if (result.error) return { data: null, error: result.error };
+    data.push(...result.data);
+    if (result.data.length < 500) return { data, error: null };
+  }
+}
 
 async function loadModuleRows(supabase, business, section) {
   if (section === "orders") {
@@ -138,33 +151,40 @@ export async function BusinessModulePage({ businessCode, section, query = {} }) 
   const calendar =
     section === "bookings"
       ? await Promise.all([
-          supabase
-            .from("villa_bookings")
-            .select(
-              "id, reference, room_type_id, inventory_unit_id, status, customer_name_snapshot, customer_phone_snapshot, customer_email_snapshot, country_of_residence, expected_arrival_time, check_in, check_out, adults, children, special_requests, estimated_total, currency",
-            )
-            .eq("business_id", business.id)
-            .lt("check_in", nextMonth)
-            .gt("check_out", `${month}-01`)
-            .order("check_in")
-            .limit(150),
-          supabase
-            .from("villa_inventory_blocks")
-            .select("id, inventory_unit_id, blocked_range, reason, is_active")
-            .eq("business_id", business.id)
-            .eq("is_active", true)
-            .overlaps("blocked_range", `[${month}-01,${nextMonth})`)
-            .limit(150),
-          supabase
-            .from("villa_inventory_units")
-            .select("id, room_type_id, name, code, status")
-            .eq("business_id", business.id)
-            .limit(100),
-          supabase
-            .from("villa_room_types")
-            .select("id, name")
-            .eq("business_id", business.id)
-            .limit(100),
+          allCalendarRows(() =>
+            supabase
+              .from("villa_bookings")
+              .select(
+                "id, inquiry_id, reference, room_type_id, inventory_unit_id, status, customer_name_snapshot, customer_phone_snapshot, customer_email_snapshot, country_of_residence, expected_arrival_time, check_in, check_out, adults, children, special_requests, final_agreed_total, estimated_total, currency",
+              )
+              .eq("business_id", business.id)
+              .lt("check_in", nextMonth)
+              .gt("check_out", `${month}-01`)
+              .order("check_in"),
+          ),
+          allCalendarRows(() =>
+            supabase
+              .from("villa_inventory_blocks")
+              .select("id, inventory_unit_id, blocked_range, reason, is_active")
+              .eq("business_id", business.id)
+              .eq("is_active", true)
+              .overlaps("blocked_range", `[${month}-01,${nextMonth})`),
+          ),
+          allCalendarRows(() =>
+            supabase
+              .from("villa_inventory_units")
+              .select("id, room_type_id, name, code, status")
+              .eq("business_id", business.id)
+              .order("name"),
+          ),
+          allCalendarRows(() =>
+            supabase
+              .from("villa_room_types")
+              .select("id, name, max_adults, max_children, max_guests")
+              .eq("business_id", business.id)
+              .neq("publication_status", "archived")
+              .order("name"),
+          ),
         ])
       : null;
   return (
@@ -198,17 +218,27 @@ export async function BusinessModulePage({ businessCode, section, query = {} }) 
       <div className="mt-6">
         <WorkspaceNav workspace={workspace} businessCode={businessCode} section={section} />
       </div>
-      {calendar && (
-        <section className="rounded-3xl border border-black/8 bg-white p-5 sm:p-7">
-          <BookingCalendar
-            month={month}
-            bookings={calendar[0].data ?? []}
-            blocks={calendar[1].data ?? []}
-            units={calendar[2].data ?? []}
-            rooms={calendar[3].data ?? []}
-            canManage={canManageBookings}
-          />
-        </section>
+      {section === "activity" && (
+        <ActivityReport supabase={supabase} business={business} query={query} />
+      )}
+      {calendar?.some((result) => result.error) ? (
+        <p role="alert">
+          Booking data could not be loaded. Check access and the required database migrations, then
+          reload.
+        </p>
+      ) : (
+        calendar && (
+          <section className="rounded-3xl border border-black/8 bg-white p-5 sm:p-7">
+            <BookingCalendar
+              month={month}
+              bookings={calendar[0].data ?? []}
+              blocks={calendar[1].data ?? []}
+              units={calendar[2].data ?? []}
+              rooms={calendar[3].data ?? []}
+              canManage={canManageBookings}
+            />
+          </section>
+        )
       )}
       {restaurantOrders && (
         <RestaurantOrderBoard
@@ -219,7 +249,7 @@ export async function BusinessModulePage({ businessCode, section, query = {} }) 
           canManage={canManageOrders}
         />
       )}
-      {section !== "bookings" && !restaurantOrders && (
+      {section !== "activity" && section !== "bookings" && !restaurantOrders && (
         <section className="rounded-3xl border border-black/8 bg-white p-5 sm:p-7">
           <div className="flex items-center justify-between gap-4">
             <div className="flex items-center gap-3">
@@ -242,6 +272,14 @@ export async function BusinessModulePage({ businessCode, section, query = {} }) 
                   </div>
                   {row.date && <p className="text-sm text-[var(--muted)]">{row.date}</p>}
                   {row.value && <p className="font-bold">{row.value}</p>}
+                  {section === "orders" && (
+                    <Link
+                      className="reception-button"
+                      href={`/admin/${businessCode}/invoices?order=${row.id}`}
+                    >
+                      Invoice / PDF
+                    </Link>
+                  )}
                   {row.status && <Badge>{row.status.replaceAll("_", " ")}</Badge>}
                 </article>
               ))

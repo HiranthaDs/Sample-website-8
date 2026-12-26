@@ -46,9 +46,10 @@ select pg_temp.assert_true(
 
 set local role anon;
 select set_config('request.jwt.claims', '{"role":"anon"}', true);
-select pg_temp.assert_true((select count(*) from public.orders) = 0, 'Anonymous orders leaked');
-select pg_temp.assert_true((select count(*) from public.order_items) = 0, 'Anonymous order items leaked');
-select pg_temp.assert_true((select count(*) from public.inquiries where inquiry_type = 'restaurant_order') = 0, 'Anonymous inquiry leaked');
+-- Anonymous roles have no SELECT grant; denial is stronger than an empty result.
+select pg_temp.expect_state('select * from public.orders', '42501');
+select pg_temp.expect_state('select * from public.order_items', '42501');
+select pg_temp.expect_state('select * from public.inquiries', '42501');
 select pg_temp.expect_state($test$
   select public.submit_restaurant_order('{}'::jsonb, gen_random_uuid(), repeat('a',64), repeat('b',64))
 $test$, '42501');

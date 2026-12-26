@@ -2,6 +2,15 @@
 
 ## Active milestone: M3 — Restaurant order-request release gate
 
+Reception/offers extension is implemented locally; see `docs/RECEPTION.md`.
+Release also requires the reviewed `20261226050451_reception_bookings_invoices_audit.sql`
+migration after the pending Villa and Restaurant migrations. Confirm production
+approval for the new migration before applying it.
+
+Food Hut/Cosmetics invoices additionally require
+`20261226052258_order_invoice_documents.sql`; see `docs/INVOICES.md` for the
+document workflow, sample PDFs and verification.
+
 1. Verify the new Restaurant order migration and restricted-role SQL tests against a disposable Supabase/Postgres database.
 2. Review the exact production target and apply the Restaurant and pending Villa migrations only with owner approval.
 3. Verify a saved Restaurant request, admin status action, and WhatsApp handoff against the deployed version.

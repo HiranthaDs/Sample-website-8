@@ -138,64 +138,86 @@ function CategoryPicker({ field, value, categories, disabled, business, canPubli
   );
 }
 
-function OfferTargetFields({ initialType, initialId, targets, business, disabled }) {
-  const [targetType, setTargetType] = useState(initialType || "all");
+export function OfferTargetFields({
+  initialType,
+  initialId,
+  targets,
+  business,
+  disabled,
+  isNew = true,
+}) {
+  const itemType = business === "villa" ? "room_type" : "catalog_item";
+  const [targetType, setTargetType] = useState(isNew ? itemType : initialType || itemType);
   const [targetId, setTargetId] = useState(initialId || "");
+  const [search, setSearch] = useState("");
   const options =
     targets?.[
-      targetType === "category" ? "categories" : targetType === "catalog_item" ? "items" : "rooms"
+      targetType === "category" ? "categories" : business === "villa" ? "rooms" : "items"
     ] ?? [];
+  const visible = options.filter((item) => item.name.toLowerCase().includes(search.toLowerCase()));
   return (
-    <div className="grid gap-4 rounded-xl border border-[var(--line)] bg-neutral-50 p-4 sm:col-span-2 sm:grid-cols-2">
-      <div className="grid gap-2">
-        <label className="text-sm font-semibold" htmlFor="entry-target_type">
-          Applies to
-        </label>
-        <select
-          id="entry-target_type"
-          name="target_type"
-          className={inputClass}
-          value={targetType}
-          disabled={disabled}
-          onChange={(event) => {
-            setTargetType(event.target.value);
-            setTargetId("");
-          }}
-        >
-          <option value="all">{business === "villa" ? "All rooms" : "All items"}</option>
-          {business !== "villa" && <option value="category">An existing category</option>}
-          {business !== "villa" && <option value="catalog_item">An existing item</option>}
-          {business === "villa" && <option value="room_type">An existing room type</option>}
-        </select>
-      </div>
-      <div className="grid gap-2">
-        <label className="text-sm font-semibold" htmlFor="entry-target_id">
-          Existing target
-        </label>
-        <select
-          id="entry-target_id"
-          name="target_id"
-          className={inputClass}
-          value={targetId}
-          disabled={disabled || targetType === "all"}
-          onChange={(event) => setTargetId(event.target.value)}
-        >
-          <option value="">
-            {targetType === "all" ? "All items" : "Choose an existing record"}
-          </option>
-          {options.map((option) => (
-            <option key={option.id} value={option.id}>
-              {option.name}
-              {option.publication_status !== "published" ? " (draft)" : ""}
-            </option>
-          ))}
-        </select>
-      </div>
-      <p className="text-sm text-[var(--muted)] sm:col-span-2">
-        Choose an item already in this portal, then set the offer value below. Leave it on all items
-        for a business-wide offer.
-      </p>
-    </div>
+    <fieldset
+      disabled={disabled}
+      className="grid gap-3 rounded-xl border border-[var(--line)] bg-neutral-50 p-4 sm:col-span-2"
+    >
+      <legend className="font-bold">Select the item for this offer</legend>
+      <label htmlFor="entry-target_type">Applies to</label>
+      <select
+        id="entry-target_type"
+        name="target_type"
+        className={inputClass}
+        value={targetType}
+        onChange={(event) => {
+          setTargetType(event.target.value);
+          setTargetId("");
+          setSearch("");
+        }}
+      >
+        <option value={itemType}>
+          {business === "villa" ? "Choose a room" : "Choose an item"}
+        </option>
+        {business !== "villa" && <option value="category">Choose a category</option>}
+        <option value="all">{business === "villa" ? "All rooms" : "All items"}</option>
+      </select>
+      <input type="hidden" name="target_id" value={targetId} />
+      {targetType !== "all" && (
+        <>
+          <label htmlFor="offer-item-search">Search existing records</label>
+          <input
+            id="offer-item-search"
+            className={inputClass}
+            value={search}
+            onChange={(event) => setSearch(event.target.value)}
+            placeholder="Search by name"
+          />
+          <p className="text-sm">{options.length} records in this business - choose one</p>
+          <div className="grid max-h-72 gap-2 overflow-y-auto" aria-label="Offer items">
+            {visible.map((item) => (
+              <label
+                key={item.id}
+                className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border bg-white p-3"
+              >
+                <input
+                  type="radio"
+                  name="offer_selection"
+                  value={item.id}
+                  checked={targetId === item.id}
+                  required={!targetId}
+                  onChange={() => setTargetId(item.id)}
+                />
+                <span>
+                  {item.name} <small>({item.publication_status})</small>
+                </span>
+              </label>
+            ))}
+            {!visible.length && (
+              <p>No matching records. Add items in this business catalogue first.</p>
+            )}
+          </div>
+          {!targetId && <p className="text-sm">Select a record before saving.</p>}
+        </>
+      )}
+    </fieldset>
   );
 }
 
@@ -307,12 +329,16 @@ export function EditorForm({
   recordId,
   imagesAvailable,
   offerTargets,
-  initialOfferTarget,
 }) {
   const [images, setImages] = useState(() =>
     initialImages.map((image, index) => ({ ...image, previous: index, key: String(index) })),
   );
   const [processing, setProcessing] = useState(false);
+  const [imageProgress, setImageProgress] = useState("");
+  const [retryCount, setRetryCount] = useState(0);
+  const imageAbort = useRef(null);
+  const failedImages = useRef([]);
+  const mounted = useRef(true);
   const [saving, setSaving] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [error, setError] = useState(null);
@@ -333,7 +359,12 @@ export function EditorForm({
 
   useEffect(() => {
     const urls = localUrls.current;
-    return () => urls.forEach((url) => URL.revokeObjectURL(url));
+    mounted.current = true;
+    return () => {
+      mounted.current = false;
+      imageAbort.current?.abort();
+      urls.forEach((url) => URL.revokeObjectURL(url));
+    };
   }, []);
 
   useEffect(() => {
@@ -352,28 +383,56 @@ export function EditorForm({
   async function addImages(event) {
     const files = Array.from(event.target.files);
     event.target.value = "";
-    if (!files.length) return;
+    await processImages(files);
+  }
+
+  async function processImages(files) {
+    if (!files.length || imageAbort.current || saving) return;
     if (files.length + images.length > config.maxImages) {
       setError("You can add up to " + config.maxImages + " images to this record.");
       return;
     }
+    const controller = new AbortController();
+    imageAbort.current = controller;
+    failedImages.current = [];
+    setRetryCount(0);
     setError(null);
     setProcessing(true);
+    const problems = [];
     try {
-      for (const file of files) {
-        const derivative = await compressImage(file, config.imageWidth);
-        const url = URL.createObjectURL(derivative.blob);
-        localUrls.current.add(url);
-        setImages((current) => [
-          ...current,
-          { ...derivative, originalBytes: file.size, url, alt: "", previous: null, key: url },
-        ]);
-        setDirty(true);
+      for (const [index, file] of files.entries()) {
+        setImageProgress(`Processing image ${index + 1} of ${files.length}`);
+        try {
+          const derivative = await compressImage(file, config.imageWidth, {
+            signal: controller.signal,
+          });
+          if (!mounted.current) return;
+          const url = URL.createObjectURL(derivative.blob);
+          localUrls.current.add(url);
+          setImages((current) => [
+            ...current,
+            { ...derivative, originalBytes: file.size, url, alt: "", previous: null, key: url },
+          ]);
+          setDirty(true);
+        } catch (problem) {
+          if (controller.signal.aborted) {
+            failedImages.current.push(...files.slice(index));
+            break;
+          }
+          failedImages.current.push(file);
+          problems.push(`${file.name}: ${problem.message}`);
+        }
       }
-    } catch (problem) {
-      setError(problem.message);
+      if (mounted.current && problems.length) setError(problems.slice(0, 3).join(" "));
     } finally {
-      setProcessing(false);
+      imageAbort.current = null;
+      if (mounted.current) {
+        setRetryCount(failedImages.current.length);
+        setImageProgress(
+          controller.signal.aborted ? "Processing stopped. Completed images are kept." : "",
+        );
+        setProcessing(false);
+      }
     }
   }
 
@@ -469,6 +528,7 @@ export function EditorForm({
       )}
       {config.table === "offers" && (
         <OfferTargetFields
+          isNew={!record}
           initialType={initialValues.target_type}
           initialId={initialValues.target_id}
           targets={offerTargets}
@@ -534,6 +594,10 @@ export function EditorForm({
             {images.length} of {config.maxImages} images. The first is the cover. Add a short
             description for each photo.
           </p>
+          <p className="mt-2 text-sm text-[var(--muted)]">
+            JPEG, PNG, WebP or AVIF, up to 20 MB each. HEIC/HEIF needs exporting first. Only
+            optimized copies are uploaded.
+          </p>
           {images.length > 0 && (
             <ul className="mt-4 grid gap-3 sm:grid-cols-2">
               {images.map((image, index) => (
@@ -576,6 +640,10 @@ export function EditorForm({
                           ? Math.ceil(image.originalBytes / 1024) + " KB → "
                           : ""}
                         {Math.ceil(image.bytes / 1024)} KB
+                        {image.width && ` / ${image.width} x ${image.height}px`}
+                        {image.originalBytes > image.bytes &&
+                          ` / ${Math.round((1 - image.bytes / image.originalBytes) * 100)}% smaller`}
+                        {image.whiteBackground && " / JPEG with white background"}
                       </span>
                       <button
                         className="grid size-11 place-items-center rounded-lg border"
@@ -624,7 +692,7 @@ export function EditorForm({
         </fieldset>
       )}
       {access.write && (
-        <div className="sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-10 -mx-4 mt-6 grid gap-2 border-y border-[var(--line)] bg-white/95 px-4 py-3 shadow-sm backdrop-blur sm:mx-0 sm:rounded-xl sm:border lg:bottom-0">
+        <div className="editor-save-actions sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-10 -mx-4 mt-6 grid gap-2 border-y border-[var(--line)] bg-white/95 px-4 py-3 shadow-sm backdrop-blur sm:mx-0 sm:rounded-xl sm:border lg:bottom-0">
           {error && (
             <p
               ref={resultError}
@@ -638,16 +706,32 @@ export function EditorForm({
           <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
             <p role="status" className="text-sm font-medium text-[var(--muted)]">
               {processing
-                ? "Compressing images…"
+                ? imageProgress || "Compressing images..."
                 : saving
                   ? "Saving…"
-                  : dirty
-                    ? "Unsaved changes"
-                    : published
-                      ? "Published on the website"
-                      : "Drafts stay private"}
+                  : imageProgress ||
+                    (dirty
+                      ? "Unsaved changes"
+                      : published
+                        ? "Published on the website"
+                        : "Drafts stay private")}
             </p>
             <div className="flex flex-wrap gap-2">
+              {processing && (
+                <Button type="button" variant="outline" onClick={() => imageAbort.current?.abort()}>
+                  Stop processing
+                </Button>
+              )}
+              {!processing && retryCount > 0 && (
+                <Button
+                  type="button"
+                  variant="outline"
+                  disabled={saving}
+                  onClick={() => processImages([...failedImages.current])}
+                >
+                  Retry {retryCount} image(s)
+                </Button>
+              )}
               {(!published || config.siteKind) && (
                 <Button
                   variant="outline"

@@ -2,6 +2,51 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { ReceptionBookingForm } from "./reception-booking-form";
+import { ReceptionDisplay } from "./reception-display";
+
+function BookingAmount({ booking }) {
+  const [message, setMessage] = useState("");
+  const [busy, setBusy] = useState(false);
+  const router = useRouter();
+  async function save(event) {
+    event.preventDefault();
+    setBusy(true);
+    setMessage("");
+    try {
+      const total = new FormData(event.currentTarget).get("total");
+      const response = await fetch("/api/admin/villa/bookings", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "amount", booking: booking.id, total }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error);
+      setMessage("Agreed amount saved.");
+      router.refresh();
+    } catch (error) {
+      setMessage(error.message);
+    } finally {
+      setBusy(false);
+    }
+  }
+  return (
+    <form className="booking-actions" onSubmit={save}>
+      <label>
+        Agreed room total (LKR)
+        <input
+          name="total"
+          defaultValue={booking.final_agreed_total ?? ""}
+          required
+          inputMode="decimal"
+          pattern="[0-9]{1,10}([.][0-9]{1,2})?"
+        />
+      </label>
+      <button disabled={busy}>{busy ? "Saving..." : "Save agreed amount"}</button>
+      <span role="status">{message}</span>
+    </form>
+  );
+}
 
 function BookingAction({ booking, units }) {
   const [status, setStatus] = useState(
@@ -217,6 +262,14 @@ export function BookingCalendar({ month, bookings, blocks, units, rooms, canMana
   next.setUTCMonth(next.getUTCMonth() + 1);
   return (
     <div className="booking-calendar">
+      {canManage && <ReceptionBookingForm rooms={rooms} units={units} />}
+      <ReceptionDisplay
+        month={month}
+        bookings={bookings}
+        blocks={blocks}
+        units={units}
+        rooms={rooms}
+      />
       <div className="booking-calendar-head">
         <h2>Stay calendar · {month}</h2>
         <nav aria-label="Calendar months">
@@ -229,8 +282,16 @@ export function BookingCalendar({ month, bookings, blocks, units, rooms, canMana
         unit.
       </p>
       <div className="booking-days" role="list" aria-label="Booking calendar">
+        {Array.from({ length: new Date(`${month}-01T00:00:00Z`).getUTCDay() }, (_, index) => (
+          <div key={`blank-${index}`} className="booking-day-blank" aria-hidden="true" />
+        ))}
         {dates.map((date) => {
-          const onDay = bookings.filter((item) => item.check_in <= date && item.check_out > date);
+          const onDay = bookings.filter(
+            (item) =>
+              !["cancelled", "rejected", "no_show"].includes(item.status) &&
+              item.check_in <= date &&
+              item.check_out > date,
+          );
           const blocked = blocks.filter(
             (item) =>
               item.is_active &&
@@ -288,7 +349,20 @@ export function BookingCalendar({ month, bookings, blocks, units, rooms, canMana
                   amount with the guest
                 </p>
               </div>
-              {canManage && <BookingAction booking={item} units={units} />}
+              <div>
+                <a
+                  className="reception-button"
+                  href={`/admin/villa/invoices?inquiry=${item.inquiry_id}`}
+                >
+                  Invoice / print
+                </a>
+                {canManage && (
+                  <>
+                    <BookingAction booking={item} units={units} />
+                    <BookingAmount booking={item} />
+                  </>
+                )}
+              </div>
             </article>
           ))
         ) : (

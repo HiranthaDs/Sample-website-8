@@ -1,5 +1,81 @@
 # Progress
 
+## 2026-12-26 — Compressor and touch-screen review / GitHub handoff
+
+### Completed
+
+- Reviewed the browser compressor against the media specification. Added bounded pre-decode JPEG/PNG/WebP dimension inspection, native downsampling when safe, an image-element decoder fallback, clearer HEIC/empty-file errors, aspect-ratio/orientation preservation and explicit resource cleanup. Soft size budgets preserve useful resolution within the existing 220 KB hard server limit. JPEG fallback white backgrounds are labelled in the preview.
+- Added sequential per-image progress, Stop processing and failed-image retry. A bad file no longer discards later files in the batch; completed previews survive cancellation. Previews show actual sizes, dimensions and reduction. Source metadata remains stripped by canvas encoding, and the server still independently validates derivatives.
+- Reviewed admin forms on touch screens: 16 px text fields, 44 px controls, safe spacing above mobile navigation, responsive editor save actions, stacked booking controls and a phone-first reception agenda. Month/week schedules remain selectable. Selected reservation details now track refreshed booking data.
+- Added public calendar controls with 44 px date targets and horizontal scrolling/date-input alternatives on small touch screens. Fixed a real WebKit readiness race found by the full browser run: controlled Villa date/guest fields and calendar controls stay disabled until the client is ready, preventing an early arrival date from being lost before hydration.
+- Added compressor unit/browser regressions, a no-JavaScript readiness assertion, and a refreshed-reservation detail assertion. All temporary UI fixture routes were removed. Earlier offers, reception, audit and three-business invoice changes are included in this handoff.
+
+### Verification
+
+- `npm run check` passed lint, formatting, 44 tests and production build. The final reservation refresh adjustment is covered by targeted lint/component checks.
+- Real browser compressor tests passed in Chromium, mobile Chromium and WebKit: EXIF orientation, alpha, forced JPEG fallback, missing ImageBitmap fallback, dimensions/bytes, and output accepted by the server parsers.
+- Fixture touch review passed at 320×568, 390×844, 768×1024 and 844×390 in Chromium/WebKit. Verified no page overflow, 16 px form fields, default reception agenda, batch failure recovery, stop/retry and save/navigation separation. Public Villa date controls also passed 44 px sizing checks at 320 px. These are emulated checks, not a physical-device keyboard/VoiceOver certification.
+- The first full browser run passed 38/39 and exposed the early-input readiness issue. The corrected WebKit date/readiness checks passed; the final expanded full browser suite passed 42/42 across Chromium, mobile Chromium and WebKit. The refreshed-reservation component tests passed 4/4 after the last small adjustment.
+- Disposable database verification passed all nine migrations and five restricted-role suites. Staged changes were scanned against configured local secret values and access-token patterns; no secret matches were found. Only `.env.example` is tracked.
+- Git `origin` is the requested `https://github.com/HiranthaDs/Sample-website-8.git`; the fetched `origin/master` matched local HEAD before this handoff. Production migrations/deployment remain pending the previously recorded owner approval gates.
+
+### Current milestone and next task
+
+- Local implementation and touch/media review are complete. Current product milestone remains the M3/M4 production release gate: approve/apply the four pending migrations and verify hosted workflows before an approved application release.
+
+## 2026-12-26 — Food Hut/Cosmetics branded PDF invoices (local)
+
+### Completed
+
+- Added Invoice / PDF actions to saved Food Hut orders and the Cosmetics order list, scoped invoice pages, a protected issuance endpoint and migration `20261226052258_order_invoice_documents.sql`.
+- Added immutable order invoice snapshots with per-item quantities, rates, variants/SKUs, discounts, agreed adjustments, customer/fulfillment and published seller details. Pro forma estimates can become final invoices without overwriting earlier documents. Repeated issuance returns the existing document; final agreed amounts are protected. Issuance writes an audit event.
+- Added a shared editorial A4 design for Food Hut, Cosmetics and Villa, with a serif Yellow Girl wordmark, restrained business accents, aligned numeric columns, totals and footer. Download PDF generates vector text in the authenticated browser using lazily loaded PDF modules; Print uses the same document family with administration controls hidden.
+- Added explicit pagination/row wrapping, continuation headers and page numbers. Embedded static fonts retain their OFL licenses, including optional Sinhala/Tamil fallback fonts. No invoice data is sent to a PDF service. Static TrueType fonts were required because the initial WOFF2 embeddings extracted text but rendered blank glyphs; actual rendered-page inspection caught and resolved it. The fontkit Indic runtime dependency was added after its multilingual test exposed the missing runtime.
+- Added non-production sample PDFs in `docs/examples`, source fixtures, PDF/model/action tests, restricted-role order invoice tests and expanded anonymous route/API tests. See `docs/INVOICES.md`; all earlier pending work remains intact.
+
+### Verification and release status
+
+- All nine migrations applied successfully to disposable PGlite; reception, order-invoice, editorial, Restaurant and public-boundary SQL suites passed using restricted identities. Order invoice tests cover temporary-password denial, business isolation, retries, immutable snapshots/final amounts, line/order discounts and agreed adjustments.
+- PDF tests pass for A4 dimensions, compact file sizes, exact money/reconciliation, long rows, multiple pages and Sinhala/Tamil customer text. Generated examples render as one-page PDFs with selectable text, approximately 13 KB each; a 55-item example spans six pages. Actual PDF pages were rendered and visually reviewed.
+- Fixture browser checks passed 320/390/1440 px overflow checks, direct PDF downloads for both businesses in Chromium/WebKit, amount submission, and one-page print output excluding controls. One WebKit fixture run reported development-server RSC access-control errors during rapid mocked refresh/navigation after successful downloads. The separate protected-route/API suite subsequently passed 9/9 across Chromium, mobile Chromium and WebKit. Temporary public fixture routes were removed.
+- Final `npm run check` passed lint, formatting, all 39 tests and the production build after the label/seller-display changes. `PLAYWRIGHT_BASE_URL=http://localhost:3000 npx playwright test tests/e2e/reception-access.spec.js` passed 9/9. `git diff --check` passed.
+- No hosted schema, data or production deployment changed. The order invoice migration and earlier reception migration still need owner approval; the two older pending Villa/Restaurant migrations retain their previously recorded approval.
+
+### Current milestone and next task
+
+- M3/M4 release gate remains active, now including Food Hut/Cosmetics invoice support. Review the sample PDFs, obtain approval for the new migrations, then apply the four pending migrations in order and verify hosted persistence before an approved application release. Cosmetics invoicing covers saved orders; a public Cosmetics basket/submission workflow remains a separate milestone.
+
+## 2026-12-26 — Offers, reception bookings, invoices and activity (local)
+
+### Completed
+
+- Offers now immediately show searchable, business-scoped existing items/room types, with publication status and explicit all-items/category choices. Catalogue queries paginate through all non-archived records. Existing targets are restored when editing.
+- Villa reception can create one confirmed booking group for multiple physical units with dates, customer details, per-room guests and optional agreed amounts. The database transaction calculates price snapshots, persists CRM/history, handles retries, and rolls back all rooms on any inventory conflict.
+- Added saved, immutable invoice documents for website and reception bookings, grouped room lines, printable/PDF output and separate pro forma estimates/final invoices. Staff can save agreed totals before issuing a final invoice; earlier estimates remain saved.
+- Added full-screen reception month/week schedules, room filters, arrivals/departures, pending counts, guest/status/block information, reservation details, manual/minute refresh and expanded-view fallback. Existing booking lists remain accessible. Calendar loading now paginates rather than silently truncating inventory/stays.
+- Added automatic database activity records for booking/offer/inventory changes, reception creation and invoice issuance, scoped Activity log screens, and CSV downloads. Business administrators receive scoped audit-read permission; guest contact/request data is excluded from logs.
+- Added migration `20261226050451_reception_bookings_invoices_audit.sql`, `docs/RECEPTION.md`, a disposable database verifier, restricted-role SQL tests, component tests and anonymous invoice/API browser tests. Corrected two older SQL suites to expect permission denial where anonymous SELECT grants are revoked. Removed the existing trailing blank line in README so repository formatting checks pass.
+
+### Verification
+
+- `npm run check` passed: lint, repository formatting, 33 tests, and production build. Subsequent UI copy/input styling changes passed targeted Prettier and lint. `npm run test:e2e` passed 33/33 across Chromium, mobile Chromium and WebKit using `PLAYWRIGHT_BASE_URL=http://localhost:3000`.
+- `node scripts/verify-database.mjs "$taskDbDir"` applied all eight migrations and passed reception, editorial, Restaurant and public-boundary SQL suites against in-memory PGlite 0.6.4 with minimal Supabase Auth/Storage shims. Reception tests cover restricted roles, temporary-password denial, multi-room rollback, adjacent stays, capacity, retries, invoice immutability/amounts, website estimates/finalization and cross-business isolation. This does not verify real simultaneous database connections.
+- Fixture browser verification passed responsive overflow checks at 320/390/1440 px, offer selection, intercepted booking submission, Chromium/WebKit full-screen and week/detail interactions, and invoice print isolation/PDF generation. Temporary public fixture routes were removed. No production customer records were created by these checks.
+- Initial fixture checks through `127.0.0.1` encountered blocked Next.js development resources; switching to the running server's `localhost` origin restored client interactions. A browser locator was corrected to use the view selector's accessible combobox role. An initial SQL fixture UUID literal needed an explicit cast; the corrected suites passed.
+- Read-only `supabase migration list --remote=acjblexagevmdcidyafm` succeeded after the account switch. Production `yellowGirl` still lacks the earlier Villa/Restaurant migrations and the new reception migration. No hosted schema, data or deployment changed.
+
+### Current milestone and next task
+
+- M3/M4 release gate: local reception/offers extension is ready for review. Obtain owner approval for the new production migration, apply the three reviewed pending migrations in order, and verify hosted persistence/invoices with restricted identities before an approved application release. Live end-to-end use remains pending those database/application release steps.
+
+## 2026-12-26 — Supabase CLI account switch
+
+- Logged out the previous Supabase CLI session and cancelled its pending browser verification flow. A read-only `supabase projects list` now confirms that no CLI access token is present.
+- Updated the project-local Supabase CLI from 3.4.0 to 3.8.0 in `package.json` and `package-lock.json`; `npm exec -- supabase --version` reports 3.8.0.
+- `npm run check` passed lint and stopped at an existing Prettier warning in untouched `README.md`; tests and build did not run. Targeted Prettier for the edited files and `git diff --check` passed.
+- Completed a new browser verification flow and signed in to the requested Supabase CLI account. `npm exec -- supabase projects list --output-format text` succeeded and listed the linked `yellowGirl` project (`acjblexagevmdcidyafm`); no new project was selected or hosted data changed.
+- Current milestone remains the M3/M4 release gate. Next task: confirm the intended project target, then resume the migration checks.
+
 ## 2026-12-08 — Homepage imagery refresh
 
 ### Completed

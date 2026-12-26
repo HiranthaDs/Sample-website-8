@@ -448,6 +448,7 @@
   flex-wrap: wrap;
 }
 .booking-actions select,
+.booking-actions input,
 .booking-inventory :is(select, input) {
   min-height: 44px;
   padding: 0.5rem 0.7rem;
@@ -477,5 +478,388 @@
   }
   .booking-day {
     min-height: 70px;
+  }
+}
+.reception-button,
+.reception-create button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.65rem 1rem;
+  border-radius: 0.65rem;
+  background: #20382f;
+  color: white;
+  font-weight: 700;
+  gap: 0.4rem;
+  cursor: pointer;
+}
+.reception-button:disabled,
+.reception-create button:disabled {
+  opacity: 0.5;
+  cursor: wait;
+}
+.reception-create {
+  padding: 1.25rem;
+  border: 1px solid #ccd5ce;
+  border-radius: 1rem;
+}
+.reception-create summary {
+  font-size: 1.2rem;
+  font-weight: 800;
+  cursor: pointer;
+  min-height: 44px;
+}
+.reception-create form,
+.reception-room-options,
+.activity-report {
+  display: grid;
+  gap: 1rem;
+}
+.reception-fields {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin: 1rem 0;
+}
+.reception-fields label {
+  display: grid;
+  gap: 0.4rem;
+}
+.reception-fields input,
+.reception-fields textarea,
+.reception-toolbar :is(input, select) {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.6rem;
+  border: 1px solid #ccd5ce;
+  border-radius: 0.5rem;
+  background: white;
+}
+.reception-room {
+  border: 1px solid #dce3dc;
+  border-radius: 0.6rem;
+  padding: 0.8rem;
+}
+.reception-room > label {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-height: 44px;
+}
+.reception-room input[type="checkbox"] {
+  width: 22px;
+  height: 22px;
+}
+.reception-wide {
+  grid-column: 1/-1;
+}
+.reception-display {
+  display: grid;
+  gap: 1rem;
+  background: #f5f7f3;
+  padding: 1rem;
+  border-radius: 1rem;
+  min-width: 0;
+}
+.reception-expanded,
+.reception-display:fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  width: 100%;
+  height: 100dvh;
+  overflow: auto;
+  border-radius: 0;
+  padding: 1.5rem;
+  align-content: start;
+}
+.reception-toolbar,
+.reception-legend {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+.reception-toolbar label {
+  display: grid;
+  gap: 0.3rem;
+}
+.reception-schedule {
+  overflow: auto;
+  max-height: 70vh;
+  border: 1px solid #ccd5ce;
+  background: white;
+}
+.reception-schedule table {
+  border-collapse: separate;
+  border-spacing: 0;
+  width: 100%;
+  font-size: 0.85rem;
+}
+.reception-schedule :is(th, td) {
+  border-right: 1px solid #dce3dc;
+  border-bottom: 1px solid #dce3dc;
+  padding: 0.25rem;
+  min-width: 105px;
+  vertical-align: top;
+  height: 75px;
+}
+.reception-schedule th:first-child {
+  position: sticky;
+  left: 0;
+  z-index: 2;
+  min-width: 170px;
+  max-width: 200px;
+  background: #fff;
+  text-align: left;
+  padding: 0.7rem;
+}
+.reception-schedule thead th {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  height: auto;
+  background: #e9eee6;
+  padding: 0.5rem;
+}
+.reception-schedule thead th:first-child {
+  z-index: 4;
+}
+.reception-schedule small,
+.villa-invoice small {
+  display: block;
+  font-weight: 400;
+}
+.reception-slot {
+  display: block;
+  width: 100%;
+  min-height: 65px;
+  padding: 0.45rem;
+  text-align: left;
+  border-radius: 0.4rem;
+  background: #d8eee0;
+  color: #225c36;
+  overflow-wrap: anywhere;
+}
+.reception-slot.checked_in,
+.booking-chip.checked_in {
+  background: #d3e4fa;
+  color: #183d70;
+}
+.reception-slot.blocked {
+  background: #e9e4ef;
+  color: #604b7e;
+}
+.reception-free {
+  display: block;
+  padding: 0.4rem;
+  color: #667262;
+  font-size: 0.7rem;
+}
+.reception-today {
+  box-shadow: inset 0 0 0 2px #aa7c23;
+}
+.reception-detail {
+  border: 1px solid #ccd5ce;
+  padding: 1rem;
+  background: white;
+  border-radius: 0.7rem;
+  display: grid;
+  gap: 0.6rem;
+}
+.villa-invoice {
+  max-width: 1000px;
+  margin: 2rem auto;
+  padding: 2rem;
+  background: white;
+  border: 1px solid #dce3dc;
+  color: #18261e;
+}
+.villa-invoice header,
+.villa-invoice section {
+  margin-bottom: 2rem;
+}
+.villa-invoice h1 {
+  font-size: 2rem;
+  font-weight: 800;
+}
+.villa-invoice h2 {
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+.invoice-table {
+  overflow: auto;
+}
+.villa-invoice table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+.villa-invoice :is(th, td) {
+  padding: 1rem 0.5rem;
+  border-bottom: 1px solid #dce3dc;
+}
+.invoice-total {
+  text-align: right;
+  font-size: 1.5rem;
+  font-weight: 800;
+  margin: 2rem 0;
+}
+.invoice-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 1rem;
+}
+@media (max-width: 700px) {
+  .reception-fields {
+    grid-template-columns: 1fr;
+  }
+  .booking-day-blank {
+    display: none;
+  }
+  .villa-invoice {
+    padding: 1rem;
+  }
+  .reception-expanded {
+    padding: 0.7rem;
+  }
+}
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+  .villa-invoice,
+  .villa-invoice * {
+    visibility: visible !important;
+  }
+  .villa-invoice {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 100%;
+    max-width: none;
+    margin: 0;
+    padding: 1cm;
+    border: 0;
+    font-size: 11pt;
+  }
+  .invoice-table {
+    overflow: visible;
+  }
+  .villa-invoice tr {
+    break-inside: avoid;
+  }
+  @page {
+    size: A4;
+    margin: 1cm;
+  }
+}
+/* Touch controls and forms: keep the last field reachable above mobile navigation. */
+.reception-hidden {
+  display: none;
+}
+.reception-agenda {
+  display: grid;
+  gap: 0.6rem;
+}
+.reception-adaptive-agenda {
+  display: none;
+}
+.reception-agenda-stay {
+  display: grid;
+  gap: 0.3rem;
+  min-height: 44px;
+  width: 100%;
+  padding: 1rem;
+  background: white;
+  border: 1px solid #ccd5ce;
+  border-radius: 0.65rem;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.reception-agenda-stay > span {
+  color: #505c53;
+  font-size: 0.9rem;
+}
+.studio-shell :is(button, a, summary) {
+  touch-action: manipulation;
+}
+.studio-shell :is(input, textarea, select) {
+  scroll-margin-block: 7rem;
+}
+@media (max-width: 1023px) {
+  .studio-shell #main-content {
+    padding-bottom: calc(7rem + env(safe-area-inset-bottom));
+  }
+  .studio-shell .editor-save-actions {
+    bottom: calc(5.5rem + env(safe-area-inset-bottom));
+  }
+  .studio-shell :is(input, select, textarea) {
+    font-size: 16px;
+  }
+  .studio-shell :is(button, summary) {
+    min-height: 44px;
+  }
+  .reception-adaptive-grid {
+    display: none;
+  }
+  .reception-adaptive-agenda {
+    display: grid;
+  }
+  .reception-toolbar > label {
+    flex: 1 1 140px;
+    min-width: 0;
+  }
+  .reception-toolbar > .reception-toolbar {
+    width: 100%;
+  }
+  .reception-toolbar .reception-toolbar > span {
+    flex: 1;
+    text-align: center;
+    font-size: 0.85rem;
+  }
+  .reception-create,
+  .booking-record {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+  .booking-actions {
+    align-items: stretch;
+  }
+  .booking-actions label {
+    flex: 1 1 140px;
+    min-width: 0;
+  }
+  .booking-actions :is(input, select) {
+    width: 100%;
+  }
+  .invoice-actions {
+    gap: 0.5rem;
+  }
+  .invoice-actions > :is(button, a) {
+    flex: 1 1 auto;
+  }
+  .reception-expanded {
+    padding-bottom: calc(1rem + env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 480px) {
+  .editor-save-actions > div {
+    align-items: stretch;
+  }
+  .editor-save-actions > div > div {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+  .reception-toolbar > .reception-toolbar {
+    gap: 0.5rem;
+  }
+  .reception-toolbar .reception-toolbar > button {
+    padding: 0.6rem;
+  }
+  .booking-inventory :is(input, select) {
+    max-width: 100%;
   }
 }

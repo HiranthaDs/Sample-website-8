@@ -1,11 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Script from "next/script";
 import { PhoneField } from "@/components/public/phone-field";
 import { StayDatePicker } from "./stay-date-picker";
 
+const subscribeToReady = () => () => {};
+const clientReady = () => true;
+const serverReady = () => false;
+
 export function StayForm({ rooms, selectedRoom, siteKey }) {
+  const ready = useSyncExternalStore(subscribeToReady, clientReady, serverReady);
   const [key, setKey] = useState(() => crypto.randomUUID());
   const [stage, setStage] = useState(1);
   const [stay, setStay] = useState({
@@ -162,6 +167,7 @@ export function StayForm({ rooms, selectedRoom, siteKey }) {
           <label className="stay-wide">
             Room preference
             <select
+              disabled={!ready}
               name="room_id"
               value={stay.room}
               onChange={(event) => setStay((current) => ({ ...current, room: event.target.value }))}
@@ -175,6 +181,7 @@ export function StayForm({ rooms, selectedRoom, siteKey }) {
             </select>
           </label>
           <StayDatePicker
+            disabled={!ready}
             checkIn={stay.checkIn}
             checkOut={stay.checkOut}
             today={today}
@@ -186,6 +193,7 @@ export function StayForm({ rooms, selectedRoom, siteKey }) {
             Check in
             <input
               type="date"
+              disabled={!ready}
               name="check_in"
               value={stay.checkIn}
               min={today}
@@ -203,6 +211,7 @@ export function StayForm({ rooms, selectedRoom, siteKey }) {
             Check out
             <input
               type="date"
+              disabled={!ready}
               name="check_out"
               value={stay.checkOut}
               min={stay.checkIn || today}
@@ -216,6 +225,7 @@ export function StayForm({ rooms, selectedRoom, siteKey }) {
             Adults
             <input
               type="number"
+              disabled={!ready}
               name="adults"
               min="1"
               max="50"
@@ -230,6 +240,7 @@ export function StayForm({ rooms, selectedRoom, siteKey }) {
             Children
             <input
               type="number"
+              disabled={!ready}
               name="children"
               min="0"
               max="50"
@@ -247,7 +258,12 @@ export function StayForm({ rooms, selectedRoom, siteKey }) {
               ? `${nights} night${nights === 1 ? "" : "s"} · ${stay.adults + stay.children} guests`
               : "No payment is collected with this request."}
           </p>
-          <button className="business-action" type="button" onClick={continueToContact}>
+          <button
+            disabled={!ready}
+            className="business-action"
+            type="button"
+            onClick={continueToContact}
+          >
             Continue <span aria-hidden="true">→</span>
           </button>
         </div>
