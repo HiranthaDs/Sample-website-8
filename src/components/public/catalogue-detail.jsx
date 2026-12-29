@@ -1,3 +1,6 @@
+import { RecentlyViewed } from "@/features/cosmetics/recently-viewed";
+import { getPublishedCatalog } from "@/lib/data/public";
+import { Recommendations } from "@/components/public/recommendations";
 import Link from "next/link";
 import { getPublishedLocation } from "@/lib/data/public";
 import { DetailGallery } from "./detail-gallery";
@@ -84,6 +87,13 @@ export async function CatalogueDetail({ business, item, variants, query = {} }) 
           </Link>
         </div>
       </div>
+      <Recommendations business={business} item={item} />
+      {business === "cosmetics" && (
+        <RecentlyViewed
+          item={{ id: item.id }}
+          products={(await getPublishedCatalog("cosmetics", "cosmetics_product")).items}
+        />
+      )}
     </article>
   );
 }

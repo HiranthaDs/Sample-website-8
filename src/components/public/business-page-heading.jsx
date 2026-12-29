@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { SitePhotograph } from "./site-photograph";
 import { businessThemes } from "./business-config";
 
@@ -9,6 +10,20 @@ export function BusinessPageHeading({
   variant = "feature",
   immersive = false,
 }) {
+  if (business === "cosmetics") {
+    return (
+      <header className="cosmetics-section business-frame">
+        <nav className="item-trail" aria-label="Breadcrumb">
+          <Link href="/cosmetics">Cosmetics</Link>
+          <span aria-hidden="true">/</span>
+          <span aria-current="page">{title}</span>
+        </nav>
+        <h1>{title}</h1>
+        {description && <p>{description}</p>}
+        {image && <SitePhotograph business={business} image={image} eager />}
+      </header>
+    );
+  }
   return (
     <header
       className={

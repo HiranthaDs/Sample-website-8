@@ -21,7 +21,7 @@ test("admin login opens the chosen business on one sign-in screen", async ({ pag
   await expect(page.getByRole("heading", { name: "Food Hut sign-in" })).toBeVisible();
 });
 
-test("business pages share a palette, keep their own navigation, and fit mobile widths", async ({
+test("business pages use their own navigation and Cosmetics theme, and fit mobile widths", async ({
   page,
 }) => {
   const entries = [
@@ -29,11 +29,11 @@ test("business pages share a palette, keep their own navigation, and fit mobile 
     ["villa", "Villa", "Rooms", "/villa/rooms", "Rooms"],
     ["cosmetics", "Cosmetics", "Explore products", "/cosmetics/products", "The collection"],
   ];
-  const colors = new Set();
+  const colors = {};
   for (const [slug, name, action, path, title] of entries) {
     await page.goto("/" + slug);
     const root = page.locator(".business-site");
-    colors.add(await root.evaluate((element) => getComputedStyle(element).backgroundColor));
+    colors[slug] = await root.evaluate((element) => getComputedStyle(element).backgroundColor);
     await expect(page.getByRole("link", { name: "Yellow Girl " + name + " home" })).toBeVisible();
     await expect(page.getByRole("main").getByRole("heading", { level: 1 })).toBeVisible();
     expect(
@@ -43,7 +43,9 @@ test("business pages share a palette, keep their own navigation, and fit mobile 
     await expect(page).toHaveURL(new RegExp(path + "$"));
     await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
   }
-  expect(colors.size).toBe(1);
+  expect(colors.restaurant).toBe(colors.villa);
+  expect(colors.cosmetics).toBe("rgb(255, 255, 255)");
+  expect(colors.cosmetics).not.toBe(colors.villa);
 });
 
 test("public promotions stay separated by business and the editor rejects anonymous posts", async ({
@@ -136,8 +138,9 @@ test("Cosmetics campaigns, category navigation and product sorting work", async 
   isMobile,
 }) => {
   await page.goto("/cosmetics");
+  await expect(page.locator(".beauty-editorial h1")).toBeVisible();
   const hero = page.locator(".beauty-campaign");
-  await expect(hero.locator("img").first()).toBeVisible();
+  if (await hero.count()) await expect(hero.locator("img").first()).toBeVisible();
   const dots = hero.locator(".campaign-dots button");
   if ((await dots.count()) > 1) {
     await dots.nth(1).click();
@@ -161,6 +164,55 @@ test("Cosmetics campaigns, category navigation and product sorting work", async 
   await search.getByRole("button").click();
   await expect(page.getByRole("heading", { name: "No matches found" })).toBeVisible();
   expect(new URL(page.url()).searchParams.get("sort")).toBe("price-high");
+});
+
+test("Cosmetics mobile search follows the hero and finds products", async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 740 });
+  await page.goto("/cosmetics");
+  await expect(page.locator(".beauty-editorial img")).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(320);
+  const positions = await page.evaluate(() => ({
+    heroBottom: document.querySelector(".beauty-editorial").getBoundingClientRect().bottom,
+    searchTop: document.querySelector(".cosmetics-mobile-discovery").getBoundingClientRect().top,
+  }));
+  expect(positions.searchTop).toBeGreaterThanOrEqual(positions.heroBottom - 1);
+  await expect(page.locator(".cosmetics-masthead .cosmetics-search")).toBeHidden();
+  await expect(
+    page.getByRole("heading", { name: "A clearer way to explore beauty." }),
+  ).toBeVisible();
+  await expect(
+    page.getByRole("link", { name: /Chat with Yellow Girl Cosmetics on WhatsApp/ }),
+  ).toHaveAttribute("href", "https://wa.me/94766934960");
+
+  const search = page.getByRole("search", { name: "Search the collection" });
+  await search.getByRole("searchbox").fill("qa-no-match");
+  await search.getByRole("button").click();
+  await expect(page.getByRole("heading", { name: "No matches found" })).toBeVisible();
+  await expect(page.getByRole("searchbox")).toHaveCount(1);
+  await expect(
+    page.getByRole("search", { name: "Search products" }).getByRole("searchbox"),
+  ).toHaveValue("qa-no-match");
+});
+
+test("Cosmetics can start an order from a product without adding it to the bag", async ({
+  page,
+}) => {
+  await page.goto("/cosmetics/products");
+  const product = page.locator(".entry-cosmetics").first();
+  if (!(await product.count())) test.skip();
+  await product.click();
+  await expect(page.locator(".item-page h1")).toBeVisible({ timeout: 20_000 });
+  const option = page.locator(".option-label select");
+  if (await option.count()) await option.selectOption({ index: 1 });
+  const order = page.getByRole("link", { name: /Order now/i });
+  if (!(await order.count())) test.skip();
+  await order.click();
+  await expect(page.getByRole("heading", { name: "Order this product" })).toBeVisible();
+  await expect(page.locator(".cosmetics-bag-item")).toHaveCount(1);
+  await expect(page.getByRole("link", { name: "Bag, 0 items" })).toBeVisible();
+  await page.getByRole("button", { name: "Increase quantity" }).click();
+  await expect(page.locator(".cosmetics-quantity span")).toHaveText("2");
+  await expect(page.getByRole("heading", { name: "Delivery details" })).toBeVisible();
 });
 
 test("Food Hut basket opens and unsaved requests cannot hand off to WhatsApp", async ({ page }) => {

@@ -68,6 +68,16 @@ const editorialPageKeys = new Set(["hero", "gallery", "about", "facilities"]);
 
 export function getEditorConfig(business, section) {
   if (!Object.hasOwn(siteTypes, business)) return null;
+  if (business === "cosmetics" && section === "agents") {
+    return publishable("cosmetics_agents", "content", "Agent", [
+      title("name", "Agent name"),
+      field("country", "Country", "country", { required: true }),
+      field("whatsapp", "WhatsApp with country code", "tel", { required: true }),
+      field("phone", "Call number with country code", "tel", { required: true }),
+      field("description", "Short description", "textarea", { max: 600 }),
+      order,
+    ]);
+  }
   if (business === "restaurant" && section === "menu") {
     return publishable(
       "catalog_items",
@@ -168,7 +178,7 @@ export function getEditorConfig(business, section) {
         field("ends_at", "Ends (Sri Lanka time)", "datetime-local", { required: true }),
         field("terms", "Terms", "textarea", { max: 3000 }),
         field("priority", "Priority", "integer", { min: 0, max: 9999, defaultValue: 0 }),
-        field("homepage_visible", "Show on the homepage", "checkbox"),
+        field("homepage_visible", "Show on the homepage", "checkbox", { defaultValue: true }),
       ],
       { restaurant: 1, villa: 6, cosmetics: 3 }[business],
       business === "villa" ? 1280 : 960,
@@ -190,11 +200,13 @@ export function getEditorConfig(business, section) {
     ]);
   }
   if (section === "categories" && business !== "villa") {
-    return publishable("catalog_categories", "catalog", "Category", [
-      { ...title("name", "Category name"), max: 100 },
-      description,
-      order,
-    ]);
+    return publishable(
+      "catalog_categories",
+      "catalog",
+      "Category",
+      [{ ...title("name", "Category name"), max: 100 }, description, order],
+      business === "cosmetics" ? 1 : 0,
+    );
   }
 
   const siteKind = Object.hasOwn(siteTypes[business], section) ? section : null;
@@ -212,10 +224,12 @@ export function getEditorConfig(business, section) {
   const fields = [title("title", "Title"), description];
   if (!single)
     fields.push(
-      price("price", "Price (LKR)"),
+      price("price", "Price (LKR)", ["bundles", "packages"].includes(siteKind)),
       field("terms", "What's included or terms", "textarea", { max: 3000 }),
       order,
     );
+  if (["bundles", "packages"].includes(siteKind))
+    fields.push(field("contents", "Included items", "contents"));
   if (siteKind === "events")
     fields.push(field("event_at", "Event date and time (Sri Lanka time)", "datetime-local"));
   return {
@@ -224,10 +238,14 @@ export function getEditorConfig(business, section) {
       "content",
       labels[siteKind],
       fields,
-      siteKind === "gallery" || !single
-        ? { restaurant: single ? 3 : 1, villa: 6, cosmetics: 3 }[business]
-        : 1,
-      siteKind === "hero" ? 1600 : business === "villa" ? 1280 : 960,
+      siteKind === "gallery"
+        ? 20
+        : siteKind === "hero"
+          ? 3
+          : single
+            ? 1
+            : { restaurant: 1, villa: 6, cosmetics: 3 }[business],
+      ["hero", "gallery"].includes(siteKind) ? 1600 : business === "villa" ? 1280 : 960,
     ),
     siteKind,
     single,

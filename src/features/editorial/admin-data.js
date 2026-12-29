@@ -27,7 +27,7 @@ export async function editorialPermissions(admin, businessId, config) {
 }
 
 export function isMissingEditorColumns(error) {
-  return error?.code === "42703" || error?.code === "PGRST204";
+  return ["42703", "PGRST204", "PGRST205"].includes(error?.code);
 }
 
 export async function supportsEditorImages(supabase, business, config) {
@@ -49,23 +49,22 @@ export function editorQuery(supabase, business, config, columns = "*") {
   return query;
 }
 
-export async function editorCategories(supabase, business) {
-  const { data, error } = await supabase
-    .from("catalog_categories")
-    .select("id, name, publication_status")
-    .eq("business_id", business.id)
-    .neq("publication_status", "archived")
-    .order("name");
-  if (error) throw new Error("Categories could not be loaded.");
-  return data;
+export function editorCategories(supabase, business) {
+  return allOfferRecords(supabase, business, "catalog_categories");
 }
 
-async function allOfferRecords(supabase, business, table, itemType) {
+async function allOfferRecords(
+  supabase,
+  business,
+  table,
+  itemType,
+  columns = "id, name, publication_status",
+) {
   const rows = [];
   for (let offset = 0; ; offset += 500) {
     let query = supabase
       .from(table)
-      .select("id, name, publication_status")
+      .select(columns)
       .eq("business_id", business.id)
       .neq("publication_status", "archived")
       .order("name")
@@ -78,21 +77,46 @@ async function allOfferRecords(supabase, business, table, itemType) {
   }
 }
 
+export async function workspaceItems(supabase, business) {
+  const rooms = business.code === "villa";
+  const table = rooms ? "villa_room_types" : "catalog_items";
+  const type = rooms
+    ? null
+    : business.code === "restaurant"
+      ? "restaurant_item"
+      : "cosmetics_product";
+  const config = { table, maxImages: 1 };
+  const hasImages = await supportsEditorImages(supabase, business, config);
+  const columns =
+    "id,name,publication_status,revision," +
+    (rooms ? "regular_nightly_rate" : "regular_price") +
+    (hasImages ? ",editorial_images" : "") +
+    (business.code === "restaurant" ? ",category_id" : "");
+  const rows = await allOfferRecords(supabase, business, table, type, columns);
+  const covers = rows.map((row) => row.editorial_images?.[0]).filter(Boolean);
+  const previews = await imagePreviews(supabase, covers);
+  const urls = new Map(covers.map((image, index) => [image.path, previews[index].url]));
+  return rows.map((row) => ({
+    id: row.id,
+    name: row.name,
+    publication_status: row.publication_status,
+    revision: row.revision,
+    category_id: row.category_id ?? null,
+    price: row.regular_nightly_rate ?? row.regular_price,
+    image: urls.get(row.editorial_images?.[0]?.path) ?? null,
+  }));
+}
+
 export async function editorOfferTargets(supabase, business) {
   if (business.code === "villa")
     return {
       categories: [],
       items: [],
-      rooms: await allOfferRecords(supabase, business, "villa_room_types"),
+      rooms: await workspaceItems(supabase, business),
     };
   const [categories, items] = await Promise.all([
     allOfferRecords(supabase, business, "catalog_categories"),
-    allOfferRecords(
-      supabase,
-      business,
-      "catalog_items",
-      business.code === "restaurant" ? "restaurant_item" : "cosmetics_product",
-    ),
+    workspaceItems(supabase, business),
   ]);
   return { categories, items, rooms: [] };
 }
@@ -159,7 +183,8 @@ export function editorInitialValues(config, record) {
   return Object.fromEntries(
     config.fields.map((field) => {
       const value = source[field.name];
-      if (field.type === "checkbox") return [field.name, Boolean(value)];
+      if (field.type === "contents") return [field.name, value ?? []];
+      if (field.type === "checkbox") return [field.name, Boolean(value ?? field.defaultValue)];
       if (field.type === "datetime-local") return [field.name, colomboInput(value)];
       return [
         field.name,

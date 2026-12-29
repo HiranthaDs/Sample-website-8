@@ -1,4 +1,5 @@
 import { Search } from "lucide-react";
+import Form from "next/form";
 import Link from "next/link";
 
 import { getPublishedCatalog, getPublishedRooms } from "@/lib/data/public";
@@ -50,12 +51,12 @@ function FoodMenuItems({ items, categories, href, query, category }) {
 
 function CatalogueControls({ business, href, query, categories, category, sort, count }) {
   const label = business === "cosmetics" ? "Search products" : "Search the menu";
+  const SearchForm = business === "cosmetics" ? Form : "form";
 
   return (
     <div className="catalogue-controls">
-      <form
+      <SearchForm
         action={href}
-        method="get"
         role="search"
         id="catalog-search"
         className="catalogue-search"
@@ -70,6 +71,7 @@ function CatalogueControls({ business, href, query, categories, category, sort, 
             type="search"
             name="q"
             id="catalog-query"
+            placeholder={business === "cosmetics" ? "Search products or brands" : undefined}
             defaultValue={query}
             maxLength={80}
           />
@@ -78,7 +80,7 @@ function CatalogueControls({ business, href, query, categories, category, sort, 
           </button>
         </div>
         {query && <Link href={catalogueUrl(href, "", category?.slug, sort)}>Clear search</Link>}
-      </form>
+      </SearchForm>
       {categories.length > 0 && (
         <nav aria-label="Categories">
           <Link
@@ -101,7 +103,7 @@ function CatalogueControls({ business, href, query, categories, category, sort, 
         </nav>
       )}
       {business === "cosmetics" && (
-        <form action={href} method="get" className="catalogue-sort">
+        <Form action={href} className="catalogue-sort">
           {query && <input type="hidden" name="q" value={query} />}
           {category && <input type="hidden" name="category" value={category.slug} />}
           <label htmlFor="catalog-sort">Sort by</label>
@@ -117,7 +119,7 @@ function CatalogueControls({ business, href, query, categories, category, sort, 
           <span>
             {count} {count === 1 ? "product" : "products"}
           </span>
-        </form>
+        </Form>
       )}
     </div>
   );

@@ -1,4 +1,5 @@
-import { Flower2, MessageCircle, Search } from "lucide-react";
+import { Flower2, MessageCircle } from "lucide-react";
+import { CosmeticsCartLink } from "@/features/cosmetics/basket";
 import Link from "next/link";
 import "./catalogue.css";
 import { getPublishedCategories } from "@/lib/data/public";
@@ -6,6 +7,7 @@ import { businessThemes } from "./business-config";
 import { BusinessMobileMenu, BusinessNavLinks, ShopMenu } from "./business-mobile-menu";
 import { RestaurantCartLink } from "@/features/restaurant/add-to-cart";
 import { PublicFooter } from "./public-footer";
+import { CosmeticsSearch } from "./cosmetics-search";
 
 function Wordmark({ base, theme }) {
   return (
@@ -14,7 +16,6 @@ function Wordmark({ base, theme }) {
       className="business-wordmark"
       aria-label={"Yellow Girl " + theme.name + " home"}
     >
-      {base === "/cosmetics" && <Flower2 size={27} strokeWidth={1} aria-hidden="true" />}
       <span>Yellow Girl</span>
       <strong>{theme.name}</strong>
     </Link>
@@ -71,38 +72,31 @@ async function CosmeticsHeader({ base, theme }) {
   ]);
   const navigation = [["Home", ""], ...theme.navigation, ["Contact", "contact"]];
   return (
-    <header className="business-header beauty-header">
-      <div className="business-frame beauty-wordmark-row">
+    <header className="cosmetics-masthead">
+      <div className="cosmetics-masthead-main business-frame">
         <BusinessMobileMenu
           base={base}
           label="Cosmetics navigation"
           navigation={navigation}
           categoryLinks={categoryLinks}
         />
-        <Link
-          href="/cosmetics/products#catalog-search"
-          className="beauty-search icon-link"
-          aria-label="Search products"
-        >
-          <Search size={21} strokeWidth={1.4} aria-hidden="true" />
+        <Link className="cosmetics-logo" href={base} aria-label="Yellow Girl Cosmetics home">
+          <Flower2 size={30} strokeWidth={1.6} aria-hidden="true" />
+          <span>
+            Yellow Girl<small>Cosmetics</small>
+          </span>
         </Link>
-        <Wordmark base={base} theme={theme} />
-        <nav className="business-navigation beauty-inline-nav" aria-label="Cosmetics navigation">
+        <nav className="cosmetics-nav" aria-label="Browse Cosmetics">
           <ShopMenu categoryLinks={categoryLinks} />
           <BusinessNavLinks
             base={base}
-            navigation={theme.navigation.filter(([label]) =>
-              ["Bundles", "Offers", "About"].includes(label),
+            navigation={theme.navigation.filter(([, path]) =>
+              ["bundles", "offers", "agents"].includes(path),
             )}
           />
         </nav>
-        <Link
-          href="/cosmetics/contact"
-          className="beauty-contact icon-link"
-          aria-label="Contact Cosmetics"
-        >
-          <MessageCircle size={21} strokeWidth={1.4} aria-hidden="true" />
-        </Link>
+        <CosmeticsSearch id="header-product-query" />
+        <CosmeticsCartLink />
       </div>
     </header>
   );
@@ -123,6 +117,18 @@ export function BusinessLayout({ business, children }) {
           <span>Contact</span>
           <MessageCircle size={18} aria-hidden="true" />
         </Link>
+      )}
+      {business === "cosmetics" && (
+        <a
+          className="cosmetics-whatsapp-float"
+          href="https://wa.me/94766934960"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label="Chat with Yellow Girl Cosmetics on WhatsApp"
+        >
+          <span className="cosmetics-whatsapp-dot" aria-hidden="true" />
+          <span>WhatsApp</span>
+        </a>
       )}
       <PublicFooter business={business} />
     </div>

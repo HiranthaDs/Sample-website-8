@@ -1,4 +1,5 @@
 "use client";
+import { AddCosmeticsItem } from "@/features/cosmetics/basket";
 import { useState } from "react";
 import { ItemPrice } from "./item-price";
 import { AddToCart } from "@/features/restaurant/add-to-cart";
@@ -60,6 +61,12 @@ export function ItemOptions({ item, variants, contact, businessName, food = fals
           <p className="item-reference">SKU · {variant?.sku || item.sku}</p>
         )}
       </div>
+      {!food &&
+        businessName === "Cosmetics" &&
+        status === "available" &&
+        (!variants.length || variant) && (
+          <AddCosmeticsItem itemId={item.id} variantId={variant?.id || ""} />
+        )}
       {food && status === "available" && (!variants.length || variant) && (
         <div className="item-order-actions">
           <AddToCart itemId={item.id} variantId={variant?.id || ""} />

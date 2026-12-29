@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowUpRight } from "lucide-react";
+import { ArrowUpRight, Flower2 } from "lucide-react";
 import { AddToCart } from "@/features/restaurant/add-to-cart";
 import { EditorialImage, isPublicImage } from "./editorial-image";
 import { ItemPrice } from "./item-price";
@@ -25,7 +25,16 @@ export function CatalogCard({ item, href, tone, category }) {
         <div className="entry-image">
           <span className="entry-image-fallback">Yellow Girl Food Hut</span>
         </div>
+      ) : tone === "cosmetics" ? (
+        <div className="cosmetics-photo-placeholder" aria-hidden="true">
+          <Flower2 strokeWidth={1} size={42} />
+        </div>
       ) : null}
+      {tone === "cosmetics" &&
+        item.promotional_price != null &&
+        Number(item.promotional_price) < Number(item.regular_price) && (
+          <span className="cosmetics-deal">DEAL</span>
+        )}
       <div className="entry-copy">
         {(item.brand || category) && <p className="entry-label">{item.brand || category}</p>}
         <h3>{item.name}</h3>

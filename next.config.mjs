@@ -20,6 +20,7 @@ const securityHeaders = [
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   poweredByHeader: false,
+  devIndicators: false,
   reactStrictMode: true,
   turbopack: {
     root: process.cwd(),

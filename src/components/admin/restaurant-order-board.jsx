@@ -71,7 +71,8 @@ export function RestaurantOrderBoard({ orders, canManage }) {
             <article key={order.id} className="rounded-xl border border-[var(--line)] p-4 sm:p-5">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
-                  <h3 className="text-lg font-bold">{order.reference}</h3>
+                  <h3 className="text-lg font-bold">{order.tracking_id ?? order.reference}</h3>
+                  {order.tracking_id && <small>Web request {order.reference}</small>}
                   <p className="text-sm text-[var(--muted)]">
                     {order.customer_name_snapshot} ·{" "}
                     {new Date(order.created_at).toLocaleString("en-LK", {

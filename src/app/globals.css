@@ -453,3 +453,75 @@ select:focus {
     font-size: 16px !important;
   }
 }
+
+.loading-surface {
+  margin: 2rem auto;
+  width: min(85rem, calc(100% - 2rem));
+  color: #e6e2da;
+  overflow: hidden;
+}
+.loading-surface :is(.skeleton-heading, .skeleton-intro, .skeleton-card div, .skeleton-card i) {
+  display: block;
+  background: linear-gradient(105deg, currentColor 36%, #f5f3ed 49%, currentColor 65%);
+  background-size: 240% 100%;
+  border-radius: 0.8rem;
+}
+.skeleton-heading {
+  width: min(22rem, 68%);
+  height: 2.6rem;
+}
+.skeleton-intro {
+  width: min(32rem, 85%);
+  height: 1rem;
+  margin: 1rem 0 2rem;
+}
+.skeleton-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(12rem, 100%), 1fr));
+  gap: 1rem;
+}
+.skeleton-card {
+  padding: 0.7rem;
+  border: 1px solid #e7e4dd;
+  border-radius: 1.5rem;
+}
+.skeleton-card div {
+  aspect-ratio: 4/3;
+}
+.skeleton-card i {
+  height: 0.8rem;
+  width: 70%;
+  margin: 0.85rem 0.3rem;
+}
+.skeleton-card i:last-child {
+  width: 40%;
+}
+.loading-detail .skeleton-grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.loading-detail .skeleton-card:nth-child(n + 3) {
+  display: none;
+}
+.loading-detail .skeleton-card:nth-child(2) div {
+  aspect-ratio: 4/1;
+}
+.loading-workspace .skeleton-card div {
+  aspect-ratio: 4/1;
+}
+.loading-hero .skeleton-heading {
+  width: 100%;
+  height: clamp(20rem, 55vh, 44rem);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .loading-surface :is(.skeleton-heading, .skeleton-intro, .skeleton-card div, .skeleton-card i) {
+    animation: skeleton-wave 2s ease-in-out infinite;
+  }
+  @keyframes skeleton-wave {
+    from {
+      background-position: 100% 0;
+    }
+    to {
+      background-position: -100% 0;
+    }
+  }
+}

@@ -31,7 +31,7 @@
   --invoice-accent: #7a3929;
 }
 .yg-invoice.invoice-cosmetics {
-  --invoice-accent: #73546c;
+  --invoice-accent: #5b24c9;
 }
 .yg-invoice p {
   margin: 0;
@@ -400,4 +400,13 @@
     padding: 0 !important;
     min-height: 0 !important;
   }
+}
+
+@font-face {
+  font-family: "CosmeticsInvoice";
+  src: url("/fonts/FixelText-Regular.ttf") format("truetype");
+  font-display: swap;
+}
+.yg-invoice.invoice-cosmetics {
+  font-family: "CosmeticsInvoice", Arial, sans-serif;
 }

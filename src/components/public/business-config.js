@@ -34,6 +34,7 @@ export const businessThemes = {
     primary: ["Explore products", "/cosmetics/products"],
     navigation: [
       ["Products", "products"],
+      ["Agents", "agents"],
       ["Bundles", "bundles"],
       ["Packages", "packages"],
       ["Offers", "offers"],

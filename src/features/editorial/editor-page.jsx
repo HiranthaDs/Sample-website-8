@@ -3,6 +3,9 @@ import { notFound } from "next/navigation";
 import { ExternalLink, Plus } from "lucide-react";
 import { z } from "zod";
 
+import { SettingsRow } from "@/components/admin/settings-row";
+import { MenuCards } from "@/components/admin/menu-cards";
+import { OfferCards } from "@/components/admin/offer-cards";
 import { WorkspaceNav } from "@/components/admin/workspace-nav";
 import { Badge } from "@/components/ui/badge";
 import { requireBusinessAccess } from "@/lib/auth/require-admin";
@@ -19,9 +22,12 @@ import {
   isMissingEditorColumns,
   recordImages,
   supportsEditorImages,
+  workspaceItems,
 } from "./admin-data";
 import { getEditorConfig, websiteSections } from "./config";
 import { EditorForm } from "./editor-form";
+import { OfferDialog } from "./offer-dialog";
+import { colomboInput } from "./validation";
 
 const flash = {
   draft: "Draft saved.",
@@ -31,7 +37,7 @@ const flash = {
 
 function Heading({ workspace, businessCode, title, children }) {
   return (
-    <div className="mb-7">
+    <header className="settings-page-heading">
       <Link
         className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
         href={"/admin/" + businessCode}
@@ -40,7 +46,7 @@ function Heading({ workspace, businessCode, title, children }) {
       </Link>
       <h1 className="font-display mt-3 text-4xl font-black sm:text-5xl">{title}</h1>
       {children}
-    </div>
+    </header>
   );
 }
 
@@ -72,15 +78,21 @@ export async function EditorialPage({ businessCode, section, query }) {
       <div className="mx-auto max-w-5xl">
         <Heading workspace={workspace} businessCode={businessCode} title="Website" />
         {navigation}
-        <div className="grid gap-3 sm:grid-cols-2">
+        <div className="settings-list">
           {websiteSections(businessCode).map(([kind, name]) => (
-            <Link
+            <SettingsRow
               key={kind}
-              className="rounded-xl border border-[var(--line)] bg-white p-5 font-semibold hover:underline"
               href={href.replace(/website$/, kind)}
-            >
-              {name}
-            </Link>
+              icon={kind}
+              label={kind === "hero" ? "Homepage slideshow" : name}
+              description={
+                kind === "hero"
+                  ? "Up to 3 ordered hero photos"
+                  : kind === "gallery"
+                    ? "Up to 20 compressed photos"
+                    : undefined
+              }
+            />
           ))}
         </div>
       </div>
@@ -144,7 +156,7 @@ export async function EditorialPage({ businessCode, section, query }) {
       (config.siteKind
         ? "draft_content, published_revision"
         : section === "offers"
-          ? "title"
+          ? "title,offer_type,discount_percentage,discount_amount,fixed_price,ends_at,short_description"
           : "name"),
   )
     .neq("publication_status", "archived")
@@ -154,14 +166,17 @@ export async function EditorialPage({ businessCode, section, query }) {
   const page =
     typeof query?.page === "string" && /^[1-9]\d{0,4}$/.test(query.page) ? Number(query.page) : 1;
   const from = (page - 1) * 25;
-  const { data: rows, error } = await rowsQuery.range(from, from + 25);
+  const { data: rows, error } =
+    !singleton && ((newRecord && access.write) || editing)
+      ? { data: [], error: null }
+      : await rowsQuery.range(from, from + 25);
   if (error)
     return (
       <div className="mx-auto max-w-5xl">
         {renderTitle()}
         <p role="alert">
           {isMissingEditorColumns(error)
-            ? "The database update for this editor is not available yet."
+            ? "The database update for this editor is not available yet. Country agents, category images, and Cosmetics orders need the pending Supabase migrations."
             : "Records could not be loaded. Try again."}
         </p>
       </div>
@@ -193,13 +208,29 @@ export async function EditorialPage({ businessCode, section, query }) {
         config.table === "catalog_items" ? editorCategories(supabase, business) : [],
         imagePreviews(supabase, recordImages(record, config)),
         supportsEditorImages(supabase, business, config),
-        config.table === "offers" ? editorOfferTargets(supabase, business) : null,
+        config.table === "offers" || ["bundles", "packages"].includes(config.siteKind)
+          ? editorOfferTargets(supabase, business)
+          : null,
         config.table === "offers" && record
           ? editorOfferTarget(supabase, business, record.id)
           : null,
       ])
     : [[], [], true, null, null];
   const initialValues = editorInitialValues(config, record);
+  if (newRecord && !record && section === "offers") {
+    initialValues.offer_type = "fixed_price";
+    const start = new Date();
+    initialValues.starts_at = colomboInput(start);
+    initialValues.ends_at = colomboInput(start.getTime() + 7 * 86400000);
+  }
+  if (
+    newRecord &&
+    config.table === "offers" &&
+    offerTargets &&
+    [...offerTargets.items, ...offerTargets.rooms].some((item) => item.id === query?.target)
+  ) {
+    initialValues.target_id = query.target;
+  }
   if (offerTarget) {
     initialValues.target_type = offerTarget.target_type;
     initialValues.target_id =
@@ -210,12 +241,19 @@ export async function EditorialPage({ businessCode, section, query }) {
     <div className="mx-auto max-w-5xl">
       {renderTitle(
         access.write && !singleton && !showForm && (
-          <Link
-            className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[var(--brand)] px-4 font-semibold"
-            href={href + "?new=1"}
-          >
-            <Plus size={17} aria-hidden="true" /> Add {config.label.toLowerCase()}
-          </Link>
+          <>
+            <Link
+              className="inline-flex min-h-11 items-center gap-2 rounded-lg bg-[var(--brand)] px-4 font-semibold"
+              href={href + "?new=1"}
+            >
+              <Plus size={17} aria-hidden="true" /> Add {config.label.toLowerCase()}
+            </Link>
+            {section === "offers" && (
+              <Link className="settings-section-button" href={href + "?new=1&limited=1"}>
+                Add limited time offer
+              </Link>
+            )}
+          </>
         ),
       )}
       {Object.hasOwn(flash, query?.saved) && (
@@ -223,53 +261,103 @@ export async function EditorialPage({ businessCode, section, query }) {
           {flash[query.saved]}
         </p>
       )}
-      {showForm && (
-        <section className="mb-6 rounded-2xl border border-[var(--line)] bg-white p-4 sm:p-7">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <h2 className="text-xl font-bold">
-              {record
-                ? (record.draft_content?.title ?? record.name ?? record.title)
-                : "New " + config.label.toLowerCase()}
-            </h2>
-            {!singleton && (
-              <a
-                href={href}
-                className="inline-flex min-h-11 items-center underline underline-offset-4"
-              >
-                Back to list
-              </a>
-            )}
-          </div>
-          {record?.publication_status === "published" && config.siteKind && (
-            <p className="mt-2 text-[var(--muted)]">
-              Save draft to keep editing while the current version remains public.
-            </p>
-          )}
-          <EditorForm
-            key={(record?.id ?? "new") + "-" + (record?.revision ?? 0)}
-            config={config}
-            section={section}
-            business={businessCode}
-            record={
-              record && {
-                id: record.id,
-                revision: record.revision,
-                publication_status: record.publication_status,
-              }
-            }
-            initialValues={initialValues}
-            initialImages={previews}
-            categories={categories}
-            access={access}
-            baseHref={href}
-            recordId={record?.id ?? crypto.randomUUID()}
-            imagesAvailable={imagesAvailable}
-            offerTargets={offerTargets}
-          />
-        </section>
-      )}
+      {showForm &&
+        (() => {
+          const form = (
+            <section className="mb-6 rounded-2xl border border-[var(--line)] bg-white p-4 sm:p-7">
+              <div className="flex flex-wrap items-center justify-between gap-3">
+                <h2 className="text-xl font-bold">
+                  {record
+                    ? (record.draft_content?.title ?? record.name ?? record.title)
+                    : "New " + config.label.toLowerCase()}
+                </h2>
+                {!singleton && (
+                  <a
+                    href={href}
+                    className="inline-flex min-h-11 items-center underline underline-offset-4"
+                  >
+                    Back to list
+                  </a>
+                )}
+              </div>
+              {record?.publication_status === "published" && config.siteKind && (
+                <p className="mt-2 text-[var(--muted)]">
+                  Save draft to keep editing while the current version remains public.
+                </p>
+              )}
+              <EditorForm
+                limitedInitially={section === "offers" && query?.limited === "1"}
+                key={(record?.id ?? "new") + "-" + (record?.revision ?? 0)}
+                config={config}
+                section={section}
+                business={businessCode}
+                record={
+                  record && {
+                    id: record.id,
+                    revision: record.revision,
+                    publication_status: record.publication_status,
+                  }
+                }
+                initialValues={initialValues}
+                initialImages={previews}
+                categories={categories}
+                access={access}
+                baseHref={href}
+                recordId={record?.id ?? crypto.randomUUID()}
+                imagesAvailable={imagesAvailable}
+                offerTargets={offerTargets}
+              />
+            </section>
+          );
+          return section === "offers" ||
+            (businessCode === "cosmetics" && ["products", "categories"].includes(section)) ? (
+            <OfferDialog
+              title={(record ? "Edit " : "Add ") + config.label.toLowerCase()}
+              baseHref={href}
+            >
+              {form}
+            </OfferDialog>
+          ) : (
+            form
+          );
+        })()}
       {!singleton && !showForm && (
         <section aria-label={label + " records"} className="grid gap-3">
+          {businessCode === "restaurant" && section === "menu" && !filter && page === 1 && (
+            <MenuCards
+              canWrite={access.write}
+              canOffer={
+                (
+                  await editorialPermissions(
+                    admin,
+                    business.id,
+                    getEditorConfig(businessCode, "offers"),
+                  )
+                ).write
+              }
+              items={await workspaceItems(supabase, business)}
+              categories={await editorCategories(supabase, business)}
+            />
+          )}
+          {section === "offers" && rows.length > 0 && (
+            <OfferCards
+              rows={rows.slice(0, 25)}
+              targets={
+                (
+                  await supabase
+                    .from("offer_targets")
+                    .select("offer_id,catalog_item_id,room_type_id,category_id")
+                    .eq("business_id", business.id)
+                    .in(
+                      "offer_id",
+                      rows.slice(0, 25).map((row) => row.id),
+                    )
+                ).data ?? []
+              }
+              items={await workspaceItems(supabase, business)}
+              business={businessCode}
+            />
+          )}
           <nav aria-label="Filter by status" className="flex flex-wrap gap-2">
             {[[null, "All"], ...Object.entries(statuses)].map(([value, name]) => (
               <Link
@@ -282,31 +370,46 @@ export async function EditorialPage({ businessCode, section, query }) {
               </Link>
             ))}
           </nav>
-          {rows.slice(0, 25).map((row) => (
-            <Link
-              key={row.id}
-              className="flex min-h-16 items-center justify-between gap-4 rounded-xl border border-[var(--line)] bg-white px-4 py-3 font-semibold hover:border-[var(--ink)]"
-              href={href + "?edit=" + row.id}
-            >
-              <span className="min-w-0 break-words">
-                {row.draft_content?.title ?? row.name ?? row.title}
-                <span className="mt-1 block text-xs font-normal text-[var(--muted)]">
-                  Edited {formatDate(row.updated_at)}
-                </span>
-              </span>
-              <Badge tone={row.publication_status === "published" ? "success" : "neutral"}>
-                {statuses[row.publication_status] ?? row.publication_status}
-                {row.published_revision &&
-                row.publication_status === "published" &&
-                row.published_revision !== row.revision
-                  ? " · draft changes"
-                  : ""}
-              </Badge>
-            </Link>
-          ))}
+          <div
+            className={
+              (businessCode === "restaurant" && section === "menu" && !filter && page === 1) ||
+              section === "offers"
+                ? "hidden"
+                : "settings-list"
+            }
+          >
+            {rows.slice(0, 25).map((row) => (
+              <SettingsRow
+                key={row.id}
+                icon={section}
+                href={href + "?edit=" + row.id}
+                label={row.draft_content?.title ?? row.name ?? row.title}
+                description={"Edited " + formatDate(row.updated_at)}
+                trailing={
+                  <Badge tone={row.publication_status === "published" ? "success" : "neutral"}>
+                    {statuses[row.publication_status] ?? row.publication_status}
+                    {row.published_revision &&
+                    row.publication_status === "published" &&
+                    row.published_revision !== row.revision
+                      ? " · draft changes"
+                      : ""}
+                  </Badge>
+                }
+              />
+            ))}
+          </div>
           {!rows.length && (
             <p className="rounded-xl border border-[var(--line)] bg-white p-5 text-[var(--muted)]">
-              {filter ? "No records with this status." : "No records yet."}
+              {filter
+                ? "No records with this status."
+                : section === "categories"
+                  ? "No categories have been added to this business yet."
+                  : "No records yet."}
+              {!filter && section === "categories" && access.write && (
+                <Link href={href + "?new=1"} className="block min-h-11 py-3 underline">
+                  Add your first category
+                </Link>
+              )}
             </p>
           )}
           {(page > 1 || rows.length > 25) && (

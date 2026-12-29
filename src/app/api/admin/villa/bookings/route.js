@@ -147,3 +147,44 @@ export async function POST(request) {
     { headers: { "Cache-Control": "private, no-store" } },
   );
 }
+
+export async function GET(request) {
+  const admin = await getAdminSession(await createClient());
+  if (admin.denied) return Response.json({ error: "Sign in first." }, { status: 403 });
+  const business = await getScopedBusiness(admin, "villa");
+  if (
+    !business ||
+    !(
+      admin.isSuperAdmin ||
+      admin.memberships.some(
+        (m) =>
+          m.business_id === business.id &&
+          ["business_admin", "operations_staff"].includes(m.roles?.code),
+      )
+    )
+  )
+    return Response.json({ error: "Reception access required." }, { status: 403 });
+  const params = new URL(request.url).searchParams;
+  const start = z.iso.date().safeParse(params.get("start")),
+    end = z.iso.date().safeParse(params.get("end"));
+  if (!start.success || !end.success || start.data >= end.data)
+    return Response.json({ error: "Choose a valid stay." }, { status: 400 });
+  const occupied = new Set();
+  for (let offset = 0; ; offset += 500) {
+    const { data, error } = await admin.supabase
+      .from("villa_inventory_reservations")
+      .select("id,inventory_unit_id")
+      .eq("business_id", business.id)
+      .eq("is_active", true)
+      .overlaps("reserved_range", "[" + start.data + "," + end.data + ")")
+      .order("id")
+      .range(offset, offset + 499);
+    if (error) return Response.json({ error: "Could not check availability." }, { status: 503 });
+    for (const row of data) occupied.add(row.inventory_unit_id);
+    if (data.length < 500) break;
+  }
+  return Response.json(
+    { occupied: [...occupied] },
+    { headers: { "Cache-Control": "private, no-store" } },
+  );
+}

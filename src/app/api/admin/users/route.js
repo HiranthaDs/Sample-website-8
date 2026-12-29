@@ -15,13 +15,6 @@ function json(body, status = 200) {
   });
 }
 
-async function authorizeSuperAdmin() {
-  const admin = await getAdminSession(await createClient());
-  return admin.isSuperAdmin && admin.claims.app_metadata?.must_change_password !== true
-    ? { userId: admin.userId }
-    : null;
-}
-
 async function findUserByEmail(admin, email) {
   for (let page = 1; page <= 20; page += 1) {
     const { data, error } = await admin.auth.admin.listUsers({ page, perPage: 100 });
@@ -42,7 +35,9 @@ export async function POST(request) {
   const contentLength = Number(request.headers.get("content-length") || 0);
   if (contentLength > 16_384) return json({ error: "The request is too large." }, 413);
 
-  const caller = await authorizeSuperAdmin();
+  const session = await getAdminSession(await createClient());
+  const caller =
+    session.denied || session.claims.app_metadata?.must_change_password === true ? null : session;
   if (!caller) return json({ error: "An active owner account is required." }, 403);
 
   let payload;
@@ -61,6 +56,17 @@ export async function POST(request) {
   }
 
   const input = parsed.data;
+  if (
+    !caller.isSuperAdmin &&
+    !(
+      input.roleCode === "restaurant_waiter" &&
+      input.businessCode === "restaurant" &&
+      caller.memberships.some(
+        (m) => m.businesses?.code === "restaurant" && m.roles?.code === "business_admin",
+      )
+    )
+  )
+    return json({ error: "Only an owner can grant this role." }, 403);
   const admin = createAdminClient();
 
   try {

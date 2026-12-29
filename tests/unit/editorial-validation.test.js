@@ -41,6 +41,10 @@ describe("editorial fields", () => {
     for (const section of ["offers", "packages", "bundles", "products"]) {
       expect(getEditorConfig("cosmetics", section).maxImages).toBe(3);
     }
+    for (const business of ["restaurant", "cosmetics", "villa"]) {
+      expect(getEditorConfig(business, "hero").maxImages).toBe(3);
+      expect(getEditorConfig(business, "gallery").maxImages).toBe(20);
+    }
     expect(getEditorConfig("villa", "rooms").maxImages).toBe(6);
     expect(getEditorConfig("restaurant", "bundles")).toBeNull();
     expect(getEditorConfig("cosmetics", "events")).toBeNull();
@@ -69,6 +73,30 @@ describe("editorial fields", () => {
     expect(
       validateFields(config, { ...fields, offer_type: "percentage", offer_value: "101" }).error,
     ).toMatch(/100/);
+  });
+
+  it("rejects duplicate or invalid package quantities and preserves exact bundle prices", () => {
+    const config = getEditorConfig("cosmetics", "bundles");
+    const line = { id: crypto.randomUUID(), quantity: 2 };
+    const fields = fill(config, {
+      title: "Fixture bundle",
+      price: "1200.75",
+      contents: JSON.stringify([line]),
+    });
+    expect(validateFields(config, fields).values).toMatchObject({
+      price: "1200.75",
+      contents: [line],
+    });
+    for (const contents of [
+      [line, line],
+      [{ ...line, quantity: 0 }],
+      [{ ...line, quantity: 1.5 }],
+      [{ ...line, id: "unknown" }],
+    ]) {
+      expect(
+        validateFields(config, { ...fields, contents: JSON.stringify(contents) }).error,
+      ).toBeTruthy();
+    }
   });
 
   it("checks room capacity and rejects unsafe external URLs", () => {

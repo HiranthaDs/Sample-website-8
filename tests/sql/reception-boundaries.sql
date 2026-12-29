@@ -16,7 +16,7 @@ union all select 'b0000000-0000-4000-8000-000000000002'::uuid,b.id,r.id,'active'
 insert into public.villa_room_types(id,business_id,slug,name,regular_nightly_rate,max_guests,max_adults,max_children,publication_status)
 select 'b0000000-0000-4000-8000-000000000010',id,'reception-fixture','Non-production test room',100,3,2,1,'published' from public.businesses where code='villa';
 insert into public.villa_inventory_units(id,business_id,room_type_id,code,name)
-select ('b0000000-0000-4000-8000-00000000002'||n)::uuid,b.id,'b0000000-0000-4000-8000-000000000010','TEST-'||n,'Test unit '||n from public.businesses b,generate_series(1,3) n where b.code='villa';
+select ('b0000000-0000-4000-8000-00000000002'||n)::uuid,b.id,'b0000000-0000-4000-8000-000000000010','TEST-'||n,'Test unit '||n from public.businesses b,generate_series(1,5) n where b.code='villa';
 create temp table reception_test(request jsonb,key uuid,inquiry uuid,invoice uuid);
 grant all on reception_test to authenticated;
 insert into reception_test(request,key) values ('{"name":"Test Guest","phone":"+94770000000","email":"","country":"","check_in":"2027-01-10","check_out":"2027-01-12","requests":"","rooms":[{"unit":"b0000000-0000-4000-8000-000000000021","adults":2,"children":0,"agreed_total":"180.00"},{"unit":"b0000000-0000-4000-8000-000000000022","adults":1,"children":1,"agreed_total":"190.00"}]}','b0000000-0000-4000-8000-000000000030');
@@ -67,4 +67,21 @@ set local role anon;
 select pg_temp.must_fail($q$select * from public.villa_invoices$q$);
 select pg_temp.must_fail($q$select public.issue_villa_invoice('b0000000-0000-4000-8000-000000000030')$q$);
 reset role;
+select set_config('request.jwt.claims','{"sub":"b0000000-0000-4000-8000-000000000001","aal":"aal1"}',true);
+do $$
+declare payload jsonb; unit uuid;
+begin
+ select request || '{"check_in":"2027-04-01","check_out":"2027-04-02"}' into payload from reception_test;
+ for unit in select id from public.villa_inventory_units where room_type_id='b0000000-0000-4000-8000-000000000010' loop
+   payload:=jsonb_set(payload,'{rooms}',jsonb_build_array(jsonb_build_object('unit',unit,'adults',1,'children',0)));
+   perform public.create_admin_villa_booking(payload,gen_random_uuid());
+ end loop;
+ if (select count(*) from public.villa_bookings where check_in='2027-04-01')<>5 then raise exception 'Expected five occupied rooms'; end if;
+ begin
+   perform public.create_admin_villa_booking(payload,gen_random_uuid());
+   raise exception 'Sixth reservation succeeded';
+ exception when exclusion_violation then null;
+ end;
+end;
+$$;
 rollback;

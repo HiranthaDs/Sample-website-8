@@ -1,22 +1,40 @@
+import { CosmeticsAgents } from "@/features/cosmetics/agents";
+import { ArrowRight, ArrowUpRight, Globe2 } from "lucide-react";
+import { Suspense } from "react";
+import { LoadingSurface } from "@/components/ui/loading-surface";
 import Link from "next/link";
-import { getPublishedEditorial } from "@/features/editorial/public-data";
-import { getActiveOffers, getPublishedCatalog, getPublishedRooms } from "@/lib/data/public";
+import {
+  cosmeticsOfferPhoto,
+  getPublishedEditorial,
+  publishedInclusions,
+} from "@/features/editorial/public-data";
+import {
+  getPublishedCategories,
+  getActiveOffers,
+  getPublishedCatalog,
+  getPublishedRooms,
+} from "@/lib/data/public";
 import { businessThemes } from "./business-config";
+import { EditorialImage, isPublicImage } from "./editorial-image";
 import { CatalogCard } from "./catalog-card";
 import { PromotionCard } from "./promotion-card";
 import { SitePhotograph } from "./site-photograph";
 import { CampaignCarousel } from "./campaign-carousel";
+import { CosmeticsSearch } from "./cosmetics-search";
 
 function HeroCards({ business, cards }) {
   return (
     <nav className="fg-hero-cards" aria-label="Featured paths">
-      {cards.map(([label, href], index) => (
+      {cards.map(([label, href, image], index) => (
         <Link className="fg-hero-card" href={href} key={href}>
           <span className="fg-hero-card-image">
-            <SitePhotograph
-              business={business}
-              variant={index === 0 ? "feature" : business === "cosmetics" ? "floral" : "hero"}
-            />
+            {(image || business !== "cosmetics" || index === 0) && (
+              <SitePhotograph
+                image={image}
+                business={business}
+                variant={index === 0 ? "feature" : business === "cosmetics" ? "floral" : "hero"}
+              />
+            )}
           </span>
           <span className="fg-hero-card-copy">
             <span className="fg-hero-card-count">0{index + 1} / Explore</span>
@@ -31,33 +49,54 @@ function HeroCards({ business, cards }) {
   );
 }
 
+function HeroSlides({ business, hero, render }) {
+  const photos = (hero?.images ?? []).filter(isPublicImage).slice(0, 3);
+  const slides = photos.length ? photos : [null];
+  return (
+    <CampaignCarousel
+      business={business}
+      labels={slides.map((image) => image?.alt || businessThemes[business].name)}
+    >
+      {slides.map((image, index) => render(image, index))}
+    </CampaignCarousel>
+  );
+}
+
 function VillaHome({ hero, gallery }) {
   return (
     <>
-      <section className="business-hero villa-masthead photo-cover">
-        <SitePhotograph business="villa" image={hero?.images?.[0]} eager />
-        {!hero?.images?.[0] && <span className="villa-photo-note">Illustrative photograph</span>}
-        <div className="fg-hero-content business-frame">
-          <HeroCards
-            business="villa"
-            cards={[
-              ["Find your room", "/villa/rooms"],
-              ["Plan a stay", "/villa/booking"],
-            ]}
-          />
-          <div className="villa-hero-copy">
-            <p className="villa-hero-eyebrow">Yellow Girl Villa / Plan your next stay</p>
-            <h1>{hero?.title || "Take your time."}</h1>
-            {hero?.description && <p>{hero.description}</p>}
-            <div className="villa-hero-actions">
-              <Link href="/villa/booking">
-                Plan a stay <span aria-hidden="true">↗</span>
-              </Link>
-              <Link href="/villa/rooms">Rooms</Link>
+      <HeroSlides
+        business="villa"
+        hero={hero}
+        render={(image, index) => (
+          <section key={index} className="business-hero villa-masthead photo-cover">
+            <SitePhotograph business="villa" image={image} eager={index === 0} />
+            {!hero?.images?.[0] && (
+              <span className="villa-photo-note">Illustrative photograph</span>
+            )}
+            <div className="fg-hero-content business-frame">
+              <HeroCards
+                business="villa"
+                cards={[
+                  ["Find your room", "/villa/rooms"],
+                  ["Plan a stay", "/villa/booking"],
+                ]}
+              />
+              <div className="villa-hero-copy">
+                <p className="villa-hero-eyebrow">Yellow Girl Villa / Plan your next stay</p>
+                <h1>{hero?.title || "Take your time."}</h1>
+                {hero?.description && <p>{hero.description}</p>}
+                <div className="villa-hero-actions">
+                  <Link href="/villa/booking">
+                    Plan a stay <span aria-hidden="true">↗</span>
+                  </Link>
+                  <Link href="/villa/rooms">Rooms</Link>
+                </div>
+              </div>
             </div>
-          </div>
-        </div>
-      </section>
+          </section>
+        )}
+      />
       <section className="villa-journey" aria-label="How to plan your stay">
         <div className="business-frame">
           <span>
@@ -103,31 +142,38 @@ function VillaHome({ hero, gallery }) {
 function FoodHome({ hero, items }) {
   return (
     <>
-      <section
-        className="business-hero food-masthead photo-cover"
-        aria-label="Yellow Girl Food Hut"
-      >
-        <SitePhotograph business="restaurant" image={hero?.images?.[0]} eager />
-        <div className="fg-hero-content business-frame">
-          <HeroCards
-            business="restaurant"
-            cards={[
-              ["Browse the menu", "/restaurant/menu"],
-              ["Dining packages", "/restaurant/packages"],
-            ]}
-          />
-          <div className="food-hero-copy">
-            <p className="business-kicker">Yellow Girl Food Hut</p>
-            <h1>{hero?.title || "Come hungry."}</h1>
-            <p>{hero?.description || "Find your next favorite from the menu."}</p>
-            <Link href="/restaurant/menu" className="food-hero-action">
-              <span>
-                Browse the menu <span aria-hidden="true">↗</span>
-              </span>
-            </Link>
-          </div>
-        </div>
-      </section>
+      <HeroSlides
+        business="restaurant"
+        hero={hero}
+        render={(image, index) => (
+          <section
+            key={index}
+            className="business-hero food-masthead photo-cover"
+            aria-label="Yellow Girl Food Hut"
+          >
+            <SitePhotograph business="restaurant" image={image} eager={index === 0} />
+            <div className="fg-hero-content business-frame">
+              <HeroCards
+                business="restaurant"
+                cards={[
+                  ["Browse the menu", "/restaurant/menu"],
+                  ["Dining packages", "/restaurant/packages"],
+                ]}
+              />
+              <div className="food-hero-copy">
+                <p className="business-kicker">Yellow Girl Food Hut</p>
+                <h1>{hero?.title || "Come hungry."}</h1>
+                <p>{hero?.description || "Find your next favorite from the menu."}</p>
+                <Link href="/restaurant/menu" className="food-hero-action">
+                  <span>
+                    Browse the menu <span aria-hidden="true">↗</span>
+                  </span>
+                </Link>
+              </div>
+            </div>
+          </section>
+        )}
+      />
       <section className="food-introduction business-frame">
         <p className="business-kicker">Yellow Girl Food Hut</p>
         <h2>
@@ -164,101 +210,169 @@ function FoodHome({ hero, items }) {
   );
 }
 
-const defaultCampaigns = [
-  {
-    title: "Everyday rituals",
-    label: "Explore products",
-    href: "/cosmetics/products",
-    variant: "hero",
-  },
-  {
-    title: "Beauty bundles",
-    label: "Discover bundles",
-    href: "/cosmetics/bundles",
-    variant: "feature",
-  },
-];
-
-function BeautyHome({ heroes, offers, bundles }) {
-  const campaigns = heroes.length
-    ? heroes.map((hero) => ({
-        ...defaultCampaigns[0],
-        title: hero.title,
-        description: hero.description,
-        image: hero.images?.[0],
-      }))
-    : defaultCampaigns;
+async function BeautyHome({ heroes, offers, bundles, items }) {
+  const categories = await getPublishedCategories("cosmetics");
+  const hero = heroes[0];
+  const bundle = bundles[0];
+  const offer = offers[0];
+  const [included, targetPhoto] = await Promise.all([
+    publishedInclusions("cosmetics", bundle?.contents),
+    cosmeticsOfferPhoto(offer),
+  ]);
+  const bundlePhoto = included.flatMap((line) => line.editorial_images ?? []).find(isPublicImage);
   const tiles = [
-    {
-      title: bundles[0]?.title || "The bundle edit",
-      href: bundles[0] ? "/cosmetics/bundles/" + bundles[0].id : "/cosmetics/bundles",
+    bundle && {
+      title: bundle.title,
+      href: "/cosmetics/bundles",
       label: "Explore bundles",
-      image: bundles[0]?.images?.[0],
-      variant: "feature",
+      image: bundlePhoto,
     },
-    {
-      title: offers[0]?.title || "Beauty offers",
-      href: offers[0] ? "/cosmetics/offers/" + offers[0].slug : "/cosmetics/offers",
+    offer && {
+      title: offer.title,
+      href: "/cosmetics/offers",
       label: "View offers",
-      image: offers[0]?.editorial_images?.[0],
-      variant: "floral",
+      image: targetPhoto,
     },
-  ];
+  ].filter(Boolean);
   return (
     <>
-      <CampaignCarousel labels={campaigns.map((campaign) => campaign.title)}>
-        {campaigns.map((campaign, i) => (
-          <div
-            className={"beauty-slide photo-cover" + (campaign.image ? " has-published-photo" : "")}
-            key={i}
-          >
-            <SitePhotograph
-              business="cosmetics"
-              image={campaign.image}
-              variant={campaign.variant}
-              eager={i === 0}
-            />
-            <div className="fg-hero-content business-frame">
-              <HeroCards
-                business="cosmetics"
-                cards={[
-                  ["Explore products", "/cosmetics/products"],
-                  ["Beauty bundles", "/cosmetics/bundles"],
-                ]}
-              />
-              <div className="beauty-banner-copy">
-                <h1>{campaign.title}</h1>
-                {campaign.description && <p>{campaign.description}</p>}
-                <Link className="beauty-button" href={campaign.href}>
-                  {campaign.label}
+      <div className="beauty-front business-frame">
+        <HeroSlides
+          business="cosmetics"
+          hero={hero}
+          render={(image, index) => (
+            <section
+              className={
+                "beauty-editorial business-hero" + (image ? " beauty-published-cover" : "")
+              }
+              key={index}
+            >
+              <div className="beauty-editorial-media">
+                <SitePhotograph business="cosmetics" image={image} eager={index === 0} />
+              </div>
+              <div className="beauty-editorial-copy">
+                <p className="beauty-hero-kicker">Yellow Girl / Cosmetics</p>
+                <h1>{hero?.title || "The beauty collection."}</h1>
+                {hero?.description && <p>{hero.description}</p>}
+                <Link className="cosmetics-cover-action" href="/cosmetics/products">
+                  Explore products <ArrowRight size={17} aria-hidden="true" />
                 </Link>
               </div>
+              <a className="beauty-scroll-cue" href="#explore-products">
+                Scroll to explore <span aria-hidden="true">↓</span>
+              </a>
+            </section>
+          )}
+        />
+      </div>
+      <section
+        className="cosmetics-mobile-discovery business-frame"
+        aria-label="Find Cosmetics products"
+      >
+        <p>What are you looking for?</p>
+        <CosmeticsSearch id="mobile-product-query" />
+      </section>
+      <section className="beauty-worldwide business-frame" aria-labelledby="beauty-worldwide-title">
+        <span className="beauty-worldwide-icon" aria-hidden="true">
+          <Globe2 size={21} strokeWidth={1.6} />
+        </span>
+        <div>
+          <h2 id="beauty-worldwide-title">We deliver abroad.</h2>
+          <p>See available country agents for delivery details.</p>
+        </div>
+        <Link href="/cosmetics/agents">
+          Contact your country agent <ArrowUpRight size={16} aria-hidden="true" />
+        </Link>
+      </section>
+      <section id="explore-products" className="business-frame home-catalogue">
+        <div className="business-section-heading">
+          <h2>Explore products</h2>
+          <Link href="/cosmetics/products">View all</Link>
+        </div>
+        <div className="business-card-grid">
+          {items.map((item) => (
+            <CatalogCard
+              key={item.id}
+              item={item}
+              tone="cosmetics"
+              href={"/cosmetics/products/" + item.slug}
+            />
+          ))}
+        </div>
+        {!items.length && <p>The collection is being prepared.</p>}
+      </section>
+      <section className="beauty-reasons" aria-labelledby="beauty-reasons-title">
+        <div className="business-frame beauty-reasons-inner">
+          <div className="beauty-reasons-intro">
+            <p className="beauty-reasons-kicker">Why Yellow Girl</p>
+            <h2 id="beauty-reasons-title">A clearer way to explore beauty.</h2>
+            <p>
+              Find the details you need, choose how you want to order, and reach the Cosmetics team
+              when you have a question.
+            </p>
+            <Link href="/cosmetics/products">
+              Explore the collection <ArrowUpRight size={18} aria-hidden="true" />
+            </Link>
+          </div>
+          <div className="beauty-reason-list">
+            <div>
+              <span>01</span>
+              <h3>See what you are choosing</h3>
+              <p>Browse product photos, prices, options, and the details supplied for each item.</p>
+            </div>
+            <div>
+              <span>02</span>
+              <h3>Order your way</h3>
+              <p>Order one product directly or gather several in your bag before checkout.</p>
+            </div>
+            <div>
+              <span>03</span>
+              <h3>Get in touch</h3>
+              <p>Ask the Cosmetics team a question or find a country agent where one is listed.</p>
             </div>
           </div>
-        ))}
-      </CampaignCarousel>
-      <nav className="beauty-edits business-frame" aria-label="Explore Cosmetics">
-        {tiles.map((tile) => (
-          <Link
-            key={tile.href}
-            href={tile.href}
-            className={"beauty-tile photo-cover" + (tile.image ? " has-published-photo" : "")}
-          >
-            <SitePhotograph business="cosmetics" image={tile.image} variant={tile.variant} />
-            <div>
-              <h2>{tile.title}</h2>
-              <span>{tile.label}</span>
-            </div>
-          </Link>
-        ))}
-      </nav>
+        </div>
+      </section>
+      {categories.length > 0 && (
+        <nav className="beauty-category-grid business-frame" aria-label="Shop by category">
+          {categories.map((category) => (
+            <Link
+              key={category.id}
+              href={"/cosmetics/products?category=" + encodeURIComponent(category.slug)}
+            >
+              {category.editorial_images?.[0] && (
+                <EditorialImage image={category.editorial_images[0]} />
+              )}
+              <span>
+                {category.name} <ArrowUpRight size={18} aria-hidden="true" />
+              </span>
+            </Link>
+          ))}
+        </nav>
+      )}
+      {tiles.length > 0 && (
+        <nav className="cosmetics-promos business-frame" aria-label="Explore Cosmetics">
+          {tiles.map((tile) => (
+            <Link key={tile.href} href={tile.href} className="cosmetics-promo">
+              {tile.image && <EditorialImage image={tile.image} />}
+              <div>
+                <h2>{tile.title}</h2>
+                <span>
+                  {tile.label} <ArrowUpRight size={16} aria-hidden="true" />
+                </span>
+              </div>
+            </Link>
+          ))}
+        </nav>
+      )}
+      <CosmeticsAgents />
     </>
   );
 }
 
-export async function BusinessHome({ business }) {
+async function BusinessHomeContent({ business }) {
   const [heroes, catalogue, offers, supporting] = await Promise.all([
-    getPublishedEditorial(business, "hero", business === "cosmetics" ? 3 : 1),
+    getPublishedEditorial(business, "hero", 1),
     business === "villa"
       ? getPublishedRooms(true)
       : getPublishedCatalog(
@@ -280,45 +394,14 @@ export async function BusinessHome({ business }) {
       {business === "villa" && <VillaHome hero={heroes[0]} gallery={supporting[0]} />}
       {business === "restaurant" && <FoodHome hero={heroes[0]} items={items} />}
       {business === "cosmetics" && (
-        <BeautyHome heroes={heroes} offers={offers} bundles={supporting} />
+        <BeautyHome heroes={heroes} offers={offers} bundles={supporting} items={items} />
       )}
-      {business === "cosmetics" && (
-        <section className="beauty-finder business-frame">
-          <h2>Find a product</h2>
-          <form
-            method="get"
-            action="/cosmetics/products"
-            role="search"
-            aria-label="Search the collection"
-          >
-            <label className="sr-only" htmlFor="home-product-query">
-              Product name
-            </label>
-            <input
-              id="home-product-query"
-              type="search"
-              name="q"
-              maxLength={80}
-              placeholder="Search the collection"
-            />
-            <button type="submit">Search</button>
-          </form>
-        </section>
-      )}
-      {business !== "restaurant" && (
+      {business === "villa" && (
         <section className="home-catalogue business-frame">
           <div className="business-section-heading">
             <div>
               <p className="business-kicker">Selected from {theme.name}</p>
-              <h2>
-                {items.some((item) => item.is_featured)
-                  ? business === "villa"
-                    ? "Featured rooms"
-                    : "Featured products"
-                  : business === "villa"
-                    ? "Explore rooms"
-                    : "Explore products"}
-              </h2>
+              <h2>{items.some((item) => item.is_featured) ? "Featured rooms" : "Explore rooms"}</h2>
             </div>
             <Link href={theme.primary[1]}>View all</Link>
           </div>
@@ -335,19 +418,13 @@ export async function BusinessHome({ business }) {
             </div>
           ) : (
             <div className="home-catalogue-empty">
-              <p>
-                {business === "villa"
-                  ? "Rooms will appear here when they are published."
-                  : "Products will appear here when they are published."}
-              </p>
-              <Link href={theme.primary[1]}>
-                Explore {business === "villa" ? "the Villa" : "Cosmetics"} ↗
-              </Link>
+              <p>Rooms will appear here when they are published.</p>
+              <Link href={theme.primary[1]}>Explore the Villa ↗</Link>
             </div>
           )}
         </section>
       )}
-      {offers.length > 0 && (
+      {business !== "cosmetics" && offers.length > 0 && (
         <section className="home-catalogue business-frame">
           <div className="business-section-heading">
             <h2>Current offers</h2>
@@ -361,5 +438,13 @@ export async function BusinessHome({ business }) {
         </section>
       )}
     </>
+  );
+}
+
+export function BusinessHome({ business }) {
+  return (
+    <Suspense fallback={<LoadingSurface layout="hero" />}>
+      <BusinessHomeContent business={business} />
+    </Suspense>
   );
 }

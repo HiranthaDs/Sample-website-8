@@ -1,8 +1,17 @@
+import { OverviewCatalogue } from "@/components/admin/overview-catalogue";
 import { StudioOverview } from "@/components/admin/studio-overview";
 import { requireAdmin } from "@/lib/auth/require-admin";
+import { redirect } from "next/navigation";
 
 export default async function AdminOverviewPage() {
-  const { supabase, isSuperAdmin, memberships } = await requireAdmin();
+  const admin = await requireAdmin();
+  if (admin.memberships.every((m) => m.roles?.code === "restaurant_waiter"))
+    redirect("/admin/restaurant/dine-in");
+  if (admin.memberships.every((m) => m.roles?.code === "restaurant_kitchen"))
+    redirect("/admin/restaurant/kitchen");
+  if (admin.memberships.some((m) => m.roles?.code === "restaurant_cashier"))
+    redirect("/admin/restaurant/orders");
+  const { supabase, isSuperAdmin, memberships } = admin;
   const { data: businesses } = await supabase
     .from("businesses")
     .select("id, code, name")
@@ -49,5 +58,14 @@ export default async function AdminOverviewPage() {
     }),
   );
 
-  return <StudioOverview summaries={summaries} isSuperAdmin={isSuperAdmin} />;
+  return (
+    <>
+      <StudioOverview summaries={summaries} />
+      <div className="mx-auto max-w-7xl">
+        {visibleBusinesses.map((business) => (
+          <OverviewCatalogue key={business.id} admin={admin} business={business} />
+        ))}
+      </div>
+    </>
+  );
 }

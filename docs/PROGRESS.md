@@ -1,5 +1,105 @@
 # Progress
 
+## 2026-12-29 — Source handoff
+
+- Prepared the current Food Hut, Cosmetics, admin, migration, and documentation work for GitHub. Fixed formatting in `src/components/admin/settings.css` and trailing whitespace in the bundled font license.
+- `npm run check` passed: ESLint, Prettier, 54 unit tests, and the Next.js production build. `git diff --cached --check` passed. Current milestone remains the released-application acceptance checks in `docs/PLAN.md`; next verify the deployed workflows after production deployment approval.
+
+## 2026-12-29 — Cosmetics storefront and mobile discovery
+
+- Gave the Cosmetics homepage a full-viewport image hero on phones, placed its search immediately afterward, and built a dedicated mobile menu with grouped destinations, categories and bag access. Added a Cosmetics-only floating WhatsApp contact link to the owner-provided number and a "Why Yellow Girl" section limited to verified shopping and contact features.
+- Product images now sit on white without gray CSS backdrops; desktop listings use four columns. Reworked the bag into a responsive item summary and delivery form, added direct single-product checkout without changing the saved bag, removed framed Cosmetics skeletons, and added bundled SVG flags to country-agent selection and cards.
+- Browser inspection found no horizontal overflow at 320, 390, 768 or 1440 px. Cosmetics browser checks passed 11 of 12 cases across Chromium, mobile Chromium and WebKit on the first run; the remaining Chromium direct-order case timed out while its loading state streamed and passed on a focused rerun with a longer navigation wait. All 54 unit tests, repository lint, focused formatting and the Next production build passed. `npm run check` remains blocked at the pre-existing formatting issue in `src/components/admin/settings.css`.
+- This work is local and has not been deployed. The currently published Cosmetics hero still contains test copy and a non-Cosmetics image, so the owner needs to publish genuine hero content through the admin editor before a production release. Next, verify the published content and Cosmetics mobile menu on the released site after deployment approval.
+
+## 2026-12-29 — Hosted Supabase migrations completed
+
+- Regained authorized access to linked production project `yellowGirl` (`acjblexagevmdcidyafm`) and applied all three pending migrations: `20261228160000_food_hut_workspaces.sql`, `20261228190000_cosmetics_checkout.sql`, and `20261229100000_cosmetics_agents.sql` with `npx supabase db push --remote --yes`.
+- A follow-up remote dry run returned `upToDate: true` with zero pending migrations. Read-only hosted schema checks confirmed `public.cosmetics_agents`, `catalog_categories.editorial_images`, and `orders.payment_method`, `orders.payment_status`, and `orders.secondary_phone`. All three tables have RLS enabled, and the expected agent read/write policies are present.
+- Hosted Data API probes returned successful agent and category reads for the anonymous and service roles and successful order reads for the service role. Anonymous order access was denied as expected. The new agent table currently has zero records. The earlier Country agents missing-table error is resolved at the database/API layer; authenticated admin browser acceptance and application deployment remain separate checks.
+- The disposable PostgreSQL verifier applied all 17 migrations and passed all eight restricted-role SQL suites before the hosted push. No production records were deleted or reset.
+
+## 2026-12-29 — Cosmetics migration access check
+
+- Confirmed against the linked project's Data API that `public.cosmetics_agents` is absent and `catalog_categories.editorial_images` and `orders.payment_status` are absent. These are supplied by the pending Cosmetics migrations `20261228190000_cosmetics_checkout.sql` and `20261229100000_cosmetics_agents.sql`.
+- The approved remote migration check and a read-only migration-history query both returned HTTP 403. The current Supabase CLI account lists a different project and lacks access to Yellow Girl project `acjblexagevmdcidyafm`. Hosted migrations remain unapplied.
+- Improved the admin editor error so a missing table reports the database update clearly. The full local migration chain and restricted-role Cosmetics checkout, country-agent, and editorial checks passed in disposable PostgreSQL. Focused ESLint and Prettier checks passed.
+- Restore database access for the linked project, then apply and verify the two pending Cosmetics migrations in order and confirm the Country agents list loads.
+
+## 2026-12-29 ? Cosmetics commerce and country agents
+
+- Added Cosmetics basket, save-first checkout, validated primary and optional secondary international phone fields, delivery details, bank transfer/COD selection and owner-approved WhatsApp destination +94766934960. Added guarded payment updates, administrator order notifications, A4 PDF download/print/share and recently viewed products.
+- Added category images and inline category creation within product dialogs. The homepage now uses a full-width published-image hero and product cards below it. Country agents have a Cosmetics admin module and public contact cards with country, WhatsApp, telephone and description.
+- Local migrations are `20261228190000_cosmetics_checkout.sql` and `20261229100000_cosmetics_agents.sql`. The owner approved hosted updates. Both CLI migration and read-only access returned HTTP 403 for project acjblexagevmdcidyafm, so hosted persistence remains blocked until authorized project access is restored.
+- Checkout, invoice and editorial restricted-role suites passed in disposable PostgreSQL. The browser checkout fixture validated the primary phone and saved confirmation, and recently viewed products passed at 390 px. Generated the PDF and verified its A4 dimensions of 595.28 by 841.89 points. The 54 unit tests and both application builds passed before the final agents addition. Repository-wide formatting remains blocked by the existing admin settings stylesheet.
+- Continue the hosted migration after Supabase access is restored, then verify a real Cosmetics order, agent publication and invoice in the deployed application.
+
+## 2026-12-28 — Cosmetics shopping layout
+
+- Reworked the Cosmetics masthead, homepage, catalogue toolbar, cards and detail spacing in the public components and `src/app/(public)/cosmetics/storefront.css`. The opening cover shares a desktop row with three published product links and prices. On phones, the links sit below the cover. Published campaigns retain their controls below the shop.
+- The catalogue offers one visible search field and retains the active category and sort order on submission. On a 390 px phone the first product image moved from 510 px to 306 px below the top of the page. Checked the shop at 320, 390, 768, 820 and 1440 px. Verified prices fit without splitting digits at 320 px and tablet navigation labels fit on one line.
+- The preview is available at `/cosmetics`. The existing Food Hut release milestone remains in `docs/PLAN.md`. The storefront revision is local.
+
+## 2026-12-28 — Public Cosmetics storefront
+
+- Added route-scoped storefront styles in `src/app/(public)/cosmetics/storefront.css` and licensed Fixel Text webfonts in `public/fonts`. Updated Cosmetics header search, category navigation, campaign slides, catalogue and promotion cards, section headings, product details and footer presentation. The existing CMS still supplies the campaign, photography and catalogue records.
+- Nine focused Playwright checks passed across desktop Chromium, mobile Chromium and WebKit. Checked the homepage, catalogue, product detail, offers, bundles, packages, gallery, about and contact at 320 px. Fixed an image overflow on the narrow homepage and added a regression check for the header search.
+- ESLint, formatting for the changed storefront files, 54 Vitest tests, the Next production build and the Cloudflare Worker build passed. The repository-wide `npm run check` stopped at an existing Prettier issue in `src/components/admin/settings.css`.
+- The storefront is available for local review at `/cosmetics`. Its published campaign currently contains test copy. Production release remains pending owner approval. The existing Food Hut release milestone continues in `docs/PLAN.md`.
+
+## 2026-12-28 — Shared Food Hut order workspaces
+
+- Added the cashier Orders route with online request management, table actions, state filters and receipt access. Dining sessions have stable FH tracking numbers and numbered rounds. Confirming an online request creates its kitchen visit once.
+- The waiter uses two-column phone cards, quantity buttons, a review step, preparation notes and drafts retained while switching tables. Kitchen has a separate full-screen layout with elapsed bars, an overdue marker at twelve minutes, preparation grouping and per-line cooking. Collection can complete one dish independently of the remaining round.
+- Accounts includes Food Hut kitchen, cashier and waiter roles with role descriptions. Owners can change or deactivate memberships. Food Hut managers can create waiter accounts. Legacy waiter creation redirects to Accounts.
+- The disposable verifier passed eight suites including kitchen role restrictions, partial preparation, online acceptance and the existing five-room Villa overlap case. Browser fixture checks passed at 360, 768 and 1440 pixels for paired cards, draft retention, review and individual Gantt actions.
+- Migration `20261228160000_food_hut_workspaces.sql` is prepared locally. The linked production CLI returned HTTP 403 again on the dry run, so the new migration and live role acceptance remain blocked by database access. The application has not been deployed in this milestone.
+- Compatibility queries preserve the existing table and kitchen screens while the hosted database is on the prior schema. The latest browser suite passed 48/48, and the Cloudflare Worker build completed. The shared-order checks passed 51 unit tests and the Next build. Physical printer acceptance and a simultaneous two-device last-room test remain release checks.
+
+## 2026-12-28 — Table actions, customer order history and Villa availability
+
+- The waiter opens existing tables as cards. Order entry, search, transfers, voids and receipt printing use action sheets. Kitchen tickets move across three columns and show an overdue timer at 12 minutes.
+- Food Hut Customers includes receipt history for identified customers and anonymous walk-ins. Applied the customer history and scoped waiter-close migration to the linked production database.
+- Villa reception looks up active reservations and inventory blocks for the entered dates. A disposable database test filled five physical rooms, rejected the sixth overlapping booking and preserved checkout-day reuse.
+
+## 2026-12-28 — Hosted Food Hut migrations applied
+
+- Applied all eight pending migrations on the linked yellowGirl production database. A subsequent remote dry run reported zero pending migrations.
+- Verified that the hosted waiter role exists and authenticated staff have table SELECT and service RPC EXECUTE grants. Anonymous users lack dining-session SELECT. A service-key Data API probe returned permission denied on the dining tables, which grant reads to authenticated staff. The restricted management reader also could not execute the private slideshow validator directly.
+- All seven restricted-role SQL suites passed on a disposable database before the push. Live waiter sign-in, a real slideshow upload and physical receipt printing still require end-user verification.
+
+## 2026-12-27 — Food Hut service, kitchen and offer editing
+
+- Food Hut Operations now opens Dine In and Kitchen. The waiter takes additional rounds, moves tables and collects cooked tickets. Cashiers close a visit and reprint its numbered receipt. Reports show order rounds by the taking waiter and closed invoices by the assigned waiter for the selected Colombo day or month.
+- Added database transactions for idempotent submission, revision checks, unique occupancy, server-side price snapshots, receipt issuance, kitchen completion and waiter collection. The two dining service migrations follow the table foundation migration.
+- Menu cards open contextual edit, price, offer and archive actions. Offers open in a separate sheet with target search, item photography, copy, price editing and optional scheduling. An ongoing offer uses PostgreSQL's unbounded end timestamp.
+- Hosted read-only checks found zero Food Hut categories and one menu item. Local server logs identified constraint failure 23514 during Food Hut hero publication. The media migration supports three hero photos. The linked production project's migration login returned HTTP 403. Hosted verification remains outstanding.
+- Before live service, verify the authenticated waiter and kitchen clients against the migrated project and print a closed receipt on the cashier's configured thermal printer.
+- The disposable database applied 13 migrations and passed seven restricted-role SQL suites. Kitchen tests covered cooked and collected transitions, the waiter permission boundary and duplicate taps. Browser fixture checks exercised order submission and both ticket actions at 360, 768 and 1440 pixels.
+- The Next.js checks passed 50 unit tests and the Cloudflare Worker build completed. The browser suite passed 48 cases in the earlier run. In the subsequent run 47 passed and a mobile Cosmetics search timed out. That case passed on its individual rerun. Staff instructions and shift recovery procedures are in `docs/FOOD-HUT-DINE-IN.md`.
+
+## 2026-12-27 — Admin refresh and Dine In foundation
+
+- Updated the admin palette to white and blue and added horizontally swipeable workspace sections with the existing bottom-sheet directory.
+- Added Food Hut menu cards grouped by category, with category filters and search. The list uses the existing authorized catalogue and category queries.
+- Updated the Offers list to searchable cards linked to their targeted catalogue items or rooms when available.
+- Added server-side editorial save error-code logging without record values or secrets. The exact hosted save failure is still unconfirmed and needs an authenticated reproduction and migration reconciliation.
+- Added the local Dine In schema foundation and restaurant waiter role in the new migration. Direct order writes remain disabled until validated submission and billing transactions are implemented. Restricted-identity SQL checks cover waiter write denial.
+- `npm run check` passed after the admin and menu changes. The disposable SQL verifier passed all existing suites and the new Dine In foundation suite.
+- Current milestone remains M3/M4. Offer quick editing, waiter provisioning, order submission, table transfers, billing, printing and reporting are pending. Hosted migration requires owner approval under repository instructions.
+
+## 2026-12-26 ? Storefront discovery and installable admin workspace
+
+- Updated the editorial and Overview components in `src/features/editorial` and `src/components/admin`. Staff choose existing categories, select an item or room before entering offer details, and open contextual actions from catalogue cards. Saved edits offer an in-app return to Overview. Workspace navigation includes the business-scoped Activity log.
+- Added an admin-only installation manifest, app icons and service worker in `public`, with installation controls and an offline reconnect screen. The shared admin theme covers sign-in, navigation, form controls, success feedback and reduced-motion loading states. Phones use bottom sheets and larger screens use centered dialogs.
+- Updated the public homepages and catalogue details. Each business supports three rotating hero images and twenty compressed gallery images. Food, Cosmetics and Villa detail pages recommend other published records. Cosmetics promotional tiles depend on actual eligible promotions and use their related product imagery or an uploaded promotional photo.
+- Added structured package and bundle inclusions, validated quantities, a required package price and linked public contents. Migration `20261226142647_storefront_media_limits.sql` aligns the database media limits and validates catalogue inclusions in the snapshot write.
+- `npm run check` passed lint, formatting, 48 automated tests and the Next production build. Playwright passed 48/48 on desktop Chromium, Pixel 7 emulation and WebKit. Chromium reported no installation errors. The install sheet restored focus and fit phone, tablet and desktop layouts. Offline Chromium showed the reconnect page and an empty Cache Storage. Automated checks used browsers and emulation.
+- The Cloudflare Worker build passed with `npm run build:vinext`. Its client output includes the install manifest, regular and maskable icons, and service worker.
+- The first browser run timed out twice while navigating to the Food Hut basket. A cart loading boundary supplies immediate navigation feedback, and the final complete suite passed. The disposable database verifier applied all ten migrations and passed all five restricted-role SQL suites, including gallery/hero boundaries, unpublished package components, invalid quantities and duplicates.
+- Local read-only catalogue checks found three available Cosmetics products and one available Food Hut dish. A product showed two other recommendations and a Villa room showed one. Food Hut will show recommendations when a second eligible dish is published.
+- The M3/M4 release gate is still active. Hosted deployment and the pending migrations, including this new storefront migration, await owner approval. Verify installation over the released HTTPS origin and editorial uploads against the updated hosted database during release acceptance.
+
 ## 2026-12-26 — Compressor and touch-screen review / GitHub handoff
 
 ### Completed

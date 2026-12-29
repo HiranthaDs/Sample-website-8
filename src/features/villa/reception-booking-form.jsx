@@ -6,6 +6,33 @@ import { receptionBookingSchema } from "./reception-validation";
 
 export function ReceptionBookingForm({ rooms, units }) {
   const [selected, setSelected] = useState([]);
+  const [dates, setDates] = useState({ start: "", end: "" });
+  const range = dates.start && dates.end > dates.start ? dates.start + "/" + dates.end : "";
+  const [availability, setAvailability] = useState(null);
+  const occupied = availability?.range === range ? availability.occupied : [];
+  useEffect(() => {
+    if (!range) return;
+    const controller = new AbortController();
+    async function check() {
+      try {
+        const [start, end] = range.split("/");
+        const response = await fetch(
+          "/api/admin/villa/bookings?" + new URLSearchParams({ start, end }),
+          { signal: controller.signal, cache: "no-store" },
+        );
+        if (!response.ok) throw Error();
+        const { occupied } = await response.json();
+        if (!controller.signal.aborted) {
+          setAvailability({ range, occupied });
+          setSelected((previous) => previous.filter((id) => !occupied.includes(id)));
+        }
+      } catch {
+        if (!controller.signal.aborted) setAvailability({ range, occupied: [], failed: true });
+      }
+    }
+    check();
+    return () => controller.abort();
+  }, [range]);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [saved, setSaved] = useState(null);
@@ -57,6 +84,8 @@ export function ReceptionBookingForm({ rooms, units }) {
       setSaved(result.inquiry);
       setMessage("Booking saved. All selected rooms are confirmed.");
       form.reset();
+      setDates({ start: "", end: "" });
+      setAvailability(null);
       setSelected([]);
       key.current = null;
       router.refresh();
@@ -103,11 +132,21 @@ export function ReceptionBookingForm({ rooms, units }) {
           </label>
           <label>
             Check-in
-            <input name="check_in" type="date" required />
+            <input
+              name="check_in"
+              onChange={(e) => setDates({ ...dates, start: e.target.value })}
+              type="date"
+              required
+            />
           </label>
           <label>
             Check-out
-            <input name="check_out" type="date" required />
+            <input
+              name="check_out"
+              onChange={(e) => setDates({ ...dates, end: e.target.value })}
+              type="date"
+              required
+            />
           </label>
           <label className="reception-wide">
             Guest requests
@@ -116,6 +155,20 @@ export function ReceptionBookingForm({ rooms, units }) {
         </fieldset>
         <fieldset disabled={busy} className="reception-room-options">
           <legend>Select one or more physical rooms</legend>
+          {range && (
+            <p role="status">
+              {availability?.range !== range
+                ? "Checking available rooms…"
+                : availability.failed
+                  ? "Availability lookup failed. The booking will be checked when saved."
+                  : units.filter(
+                      (u) =>
+                        u.status === "active" &&
+                        rooms.some((r) => r.id === u.room_type_id) &&
+                        !occupied.includes(u.id),
+                    ).length + " physical rooms available for these dates"}
+            </p>
+          )}
           {units
             .filter(
               (unit) =>
@@ -128,6 +181,7 @@ export function ReceptionBookingForm({ rooms, units }) {
                   <label>
                     <input
                       type="checkbox"
+                      disabled={occupied.includes(unit.id)}
                       checked={selected.includes(unit.id)}
                       onChange={(event) =>
                         setSelected((previous) =>
@@ -137,7 +191,8 @@ export function ReceptionBookingForm({ rooms, units }) {
                         )
                       }
                     />{" "}
-                    {unit.name} ({unit.code}) · {room.name}
+                    {unit.name} ({unit.code}) · {room.name}{" "}
+                    {occupied.includes(unit.id) && " · Unavailable"}
                   </label>
                   {selected.includes(unit.id) && (
                     <div className="reception-fields">

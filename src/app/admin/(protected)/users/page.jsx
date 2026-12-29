@@ -1,24 +1,43 @@
 import { ShieldCheck, UserRound } from "lucide-react";
 
 import { Badge } from "@/components/ui/badge";
-import { requireSuperAdmin } from "@/lib/auth/require-admin";
+import { requireAdmin } from "@/lib/auth/require-admin";
+import { createAdminClient } from "@/lib/supabase/admin";
 import { formatDate } from "@/lib/utils";
+import { AccessControl } from "./access-control";
 import { CreateAdminForm } from "./create-admin-form";
 
 export default async function AdministratorsPage() {
-  const { supabase } = await requireSuperAdmin();
+  const account = await requireAdmin();
+  const { supabase } = account;
+  if (
+    !account.isSuperAdmin &&
+    !account.memberships.some(
+      (m) => m.businesses?.code === "restaurant" && m.roles?.code === "business_admin",
+    )
+  )
+    return <p>Account management access required.</p>;
+
+  const membershipReader = account.isSuperAdmin ? supabase : createAdminClient();
+  const membershipsQuery = membershipReader
+    .from("business_memberships")
+    .select(
+      "id, status, created_at, profiles!business_memberships_user_id_fkey(id, email, display_name, status), roles!business_memberships_role_id_fkey(code, name, is_super_admin), businesses!business_memberships_business_id_fkey(code, name)",
+    );
+  if (!account.isSuperAdmin)
+    membershipsQuery.eq(
+      "business_id",
+      account.memberships.find(
+        (m) => m.businesses?.code === "restaurant" && m.roles?.code === "business_admin",
+      ).business_id,
+    );
   const [{ data: businesses }, { data: roles }, { data: memberships }] = await Promise.all([
     supabase.from("businesses").select("id, code, name").eq("status", "active").order("code"),
     supabase
       .from("roles")
       .select("id, code, name, description, scope, is_super_admin")
       .order("name"),
-    supabase
-      .from("business_memberships")
-      .select(
-        "id, status, created_at, profiles!business_memberships_user_id_fkey(id, email, display_name, status), roles!business_memberships_role_id_fkey(code, name, is_super_admin), businesses!business_memberships_business_id_fkey(code, name)",
-      )
-      .order("created_at", { ascending: false }),
+    membershipsQuery.order("created_at", { ascending: false }),
   ]);
 
   return (
@@ -26,16 +45,24 @@ export default async function AdministratorsPage() {
       <div>
         <p className="text-sm font-semibold text-[var(--muted)]">Owner controls</p>
         <h1 className="font-display mt-1 text-4xl font-black tracking-[-0.055em] sm:text-5xl">
-          Administrators
+          Accounts
         </h1>
         <p className="mt-3 max-w-2xl text-[var(--muted)]">
-          Global super administrators can create other super administrators or assign a limited role
-          to one business. Authorization is enforced in PostgreSQL, not hidden buttons.
+          Manage administrator access across your businesses.
         </p>
       </div>
-      <div className="mt-8">
-        <CreateAdminForm businesses={businesses ?? []} roles={roles ?? []} />
-      </div>
+      <details className="settings-disclosure">
+        <summary>Create account</summary>
+        <CreateAdminForm
+          businesses={(businesses ?? []).filter(
+            (b) => account.isSuperAdmin || b.code === "restaurant",
+          )}
+          roles={(roles ?? []).filter(
+            (r) => account.isSuperAdmin || r.code === "restaurant_waiter",
+          )}
+          owner={account.isSuperAdmin}
+        />
+      </details>
       <section className="mt-8 rounded-3xl border border-black/8 bg-white p-5 sm:p-7">
         <div className="flex items-center justify-between">
           <div>
@@ -74,6 +101,9 @@ export default async function AdministratorsPage() {
                   {formatDate(membership.created_at)}
                 </p>
               </div>
+              {account.isSuperAdmin && (
+                <AccessControl membership={membership} roles={roles ?? []} />
+              )}
               <Badge tone={membership.status === "active" ? "success" : "warning"}>
                 {membership.status}
               </Badge>

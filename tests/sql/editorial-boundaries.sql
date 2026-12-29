@@ -89,6 +89,40 @@ update public.page_sections
 set revision = revision + 1, draft_content = draft_content || '{"title":"Unpublished edit"}'
 where section_key = 'editor-test-package';
 
+-- A draft package may select a draft dish. Publishing checks its status again.
+insert into public.page_sections(business_id,page_key,section_key,section_type,draft_content)
+select business_id,'business-editorial','test-inclusions','feature_grid',jsonb_build_object(
+  'kind','packages','title','Test contents','images','[]'::jsonb,
+  'contents',jsonb_build_array(jsonb_build_object('id',id,'quantity',2)))
+from public.catalog_items where slug='editorial-test-draft';
+select pg_temp.expect_state($case$
+  update public.page_sections set publication_status='published',published_content=draft_content,published_revision=revision where section_key='test-inclusions'
+$case$,'23514');
+select pg_temp.expect_state($case$
+  update public.page_sections set draft_content=jsonb_set(draft_content,'{contents,0,quantity}','0') where section_key='test-inclusions'
+$case$,'23514');
+select pg_temp.expect_state($case$
+  update public.page_sections set draft_content=jsonb_set(draft_content,'{contents}',(draft_content->'contents')||(draft_content->'contents')) where section_key='test-inclusions'
+$case$,'23514');
+
+-- The content editor can save the full gallery and hero, within per-kind limits.
+insert into public.page_sections (business_id, page_key, section_key, section_type,draft_content)
+select b.id,'business-editorial','test-'||kind,kind,jsonb_build_object(
+  'kind',kind,'title','Media test','images',(select jsonb_agg(jsonb_build_object(
+    'alt','Test image '||n,'bucket','yellow-girl-public','width',800,'height',600,'bytes',4000,
+    'path',b.id::text||'/'||gen_random_uuid()::text||'/1/main.webp'
+  )) from generate_series(1,maximum) n))
+from public.businesses b cross join (values ('gallery',20),('hero',3)) limits(kind,maximum)
+where b.code='restaurant';
+update public.page_sections set publication_status='published',published_content=draft_content,published_revision=revision
+where section_key in ('test-gallery','test-hero');
+select pg_temp.expect_state($case$
+  update public.page_sections set draft_content=jsonb_set(draft_content,'{images}',(draft_content->'images')||(draft_content->'images'->0)) where section_key='test-gallery'
+$case$, '23514');
+select pg_temp.expect_state($case$
+  update public.page_sections set draft_content=jsonb_set(draft_content,'{images}',(draft_content->'images')||(draft_content->'images'->0)) where section_key='test-hero'
+$case$, '23514');
+
 insert into storage.objects (bucket_id, name)
 select 'yellow-girl-drafts', id::text || '/a0000000-0000-4000-8000-000000000000/1/main.webp'
 from public.businesses where code = 'restaurant';

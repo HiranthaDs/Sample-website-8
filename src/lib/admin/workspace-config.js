@@ -9,6 +9,18 @@ export const workspaceConfig = {
     publicHref: "/restaurant",
     modules: [
       {
+        slug: "kitchen",
+        label: "Kitchen",
+        description: "View order rounds and mark dishes cooked.",
+        icon: "orders",
+      },
+      {
+        slug: "dine-in",
+        label: "Dine In",
+        description: "Take table orders, move tables and issue receipts.",
+        icon: "orders",
+      },
+      {
         slug: "activity",
         label: "Activity log",
         description: "Review saved activity and download a report.",
@@ -161,6 +173,12 @@ export const workspaceConfig = {
         label: "Products",
         description: "Manage products, variants, pricing, and stock status.",
         icon: "catalog",
+      },
+      {
+        slug: "agents",
+        label: "Country agents",
+        description: "Publish country contacts and WhatsApp numbers.",
+        icon: "customers",
       },
       {
         slug: "categories",

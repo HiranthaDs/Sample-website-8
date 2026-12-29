@@ -61,4 +61,16 @@ select pg_temp.expect_state($test$
   select public.submit_restaurant_order('{}'::jsonb, gen_random_uuid(), repeat('a',64), repeat('b',64))
 $test$, '42501');
 
+
+reset role;
+insert into auth.users(id,email) values('c0000000-0000-4000-8000-000000000091','online-cashier@example.test');
+insert into public.business_memberships(user_id,business_id,role_id,status)
+select 'c0000000-0000-4000-8000-000000000091',b.id,r.id,'active' from public.businesses b,public.roles r where b.code='restaurant' and r.code='restaurant_cashier';
+set local role authenticated;
+select set_config('request.jwt.claims','{"sub":"c0000000-0000-4000-8000-000000000091"}',true);
+update public.orders set status='confirmed' where customer_phone_snapshot='+94711111111';
+select pg_temp.assert_true((select count(*)=1 from public.dining_sessions where source='online'),'Online acceptance created no kitchen visit');
+select pg_temp.assert_true((select sum(unit_price*quantity)=251 from public.dining_order_items),'Online kitchen pricing lost snapshot');
+update public.orders set status='confirmed' where customer_phone_snapshot='+94711111111';
+select pg_temp.assert_true((select count(*)=1 from public.dining_sessions where source='online'),'Online acceptance duplicated a ticket');
 rollback;

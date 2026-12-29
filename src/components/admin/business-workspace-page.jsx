@@ -1,20 +1,16 @@
 import {
   BedDouble,
-  BookOpenText,
   ExternalLink,
-  FileText,
-  Gift,
   Heart,
-  MapPin,
   MessageSquareText,
   Plus,
-  ShoppingBag,
-  Users,
   UtensilsCrossed,
 } from "lucide-react";
 import Link from "next/link";
 
-import { WorkspaceNav } from "@/components/admin/workspace-nav";
+import { canReadMonthlyReport } from "@/features/dining/report-access";
+import { OverviewCatalogue } from "./overview-catalogue";
+import { SettingsRow } from "./settings-row";
 import { editorialPermissions } from "@/features/editorial/admin-data";
 import { getEditorConfig } from "@/features/editorial/config";
 import { requireBusinessAccess } from "@/lib/auth/require-admin";
@@ -25,16 +21,6 @@ const businessIcons = {
   restaurant: UtensilsCrossed,
   villa: BedDouble,
   cosmetics: Heart,
-};
-
-const moduleIcons = {
-  orders: ShoppingBag,
-  bookings: BedDouble,
-  catalog: BookOpenText,
-  customers: Users,
-  offers: Gift,
-  website: FileText,
-  location: MapPin,
 };
 
 export async function BusinessWorkspacePage({ businessCode }) {
@@ -105,11 +91,13 @@ export async function BusinessWorkspacePage({ businessCode }) {
     { label: isVilla ? "Room types" : "Catalogue items", value: catalogue.count ?? "—" },
     { label: isVilla ? "Guests" : "Customers", value: customers.count ?? "—" },
   ];
-  const operationsModules = new Set(["orders", "bookings", "customers"]);
+  const operationsModules = new Set(["orders", "bookings", "customers", "dine-in", "kitchen"]);
   const groups = [
     [
       "Website and catalogue",
-      workspace.modules.filter((module) => !operationsModules.has(module.slug)),
+      workspace.modules.filter(
+        (module) => !operationsModules.has(module.slug) && module.slug !== "activity",
+      ),
     ],
     ["Operations", workspace.modules.filter((module) => operationsModules.has(module.slug))],
   ];
@@ -133,7 +121,6 @@ export async function BusinessWorkspacePage({ businessCode }) {
         </div>
       </section>
 
-      <WorkspaceNav workspace={workspace} businessCode={businessCode} section="" />
       {quickActions.some(Boolean) && (
         <div className="mb-6 flex flex-wrap gap-2" aria-label="Quick actions">
           {quickActions.filter(Boolean).map(({ section, label }) => (
@@ -148,35 +135,37 @@ export async function BusinessWorkspacePage({ businessCode }) {
         </div>
       )}
 
-      {groups.map(([title, modules]) => (
-        <section className="mt-7" key={title}>
-          <h2 className="font-display text-xl font-black sm:text-2xl">{title}</h2>
-          <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-            {modules.map((module) => {
-              const Icon = moduleIcons[module.icon];
-              return (
-                <Link
-                  key={module.slug}
-                  href={`/admin/${businessCode}/${module.slug}`}
-                  className="flex items-start gap-3 rounded-xl border border-black/8 bg-white p-4 hover:border-neutral-500"
-                >
-                  <span
-                    className="grid size-10 shrink-0 place-items-center rounded-xl"
-                    style={{ backgroundColor: workspace.softColor, color: workspace.color }}
-                  >
-                    <Icon className="size-5" />
-                  </span>
-                  <div>
-                    <h3 className="font-bold">{module.label}</h3>
-                    <p className="mt-1 text-sm text-[var(--muted)]">{module.description}</p>
-                  </div>
-                </Link>
-              );
-            })}
-          </div>
-        </section>
-      ))}
-
+      <OverviewCatalogue admin={admin} business={business} />
+      <div className="settings-columns">
+        {groups.map(([title, modules]) => (
+          <section key={title}>
+            <h2 className="settings-group-title">{title}</h2>
+            <div className="settings-list">
+              {modules.map((row) => (
+                <SettingsRow
+                  key={row.slug}
+                  icon={row.slug}
+                  label={row.label}
+                  description={row.description}
+                  href={"/admin/" + businessCode + "/" + row.slug}
+                  target={row.slug === "kitchen" ? "_blank" : undefined}
+                />
+              ))}
+              {title === "Operations" &&
+                businessCode === "restaurant" &&
+                canReadMonthlyReport(admin, business.id) && (
+                  <SettingsRow
+                    icon="orders"
+                    label="Monthly reports"
+                    href="/admin/restaurant/monthly-reports"
+                    target="_blank"
+                    description="Review waiter activity, orders and closed bills."
+                  />
+                )}
+            </div>
+          </section>
+        ))}
+      </div>
       <section aria-label="Workspace totals" className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-4">
         {metrics.map((metric) => (
           <article key={metric.label} className="rounded-xl border border-black/8 bg-white p-4">

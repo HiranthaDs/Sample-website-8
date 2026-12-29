@@ -2,6 +2,7 @@ import { ChevronLeft, Database, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 
+import { DiningHistory } from "@/features/dining/history";
 import { WorkspaceNav } from "@/components/admin/workspace-nav";
 import { Badge } from "@/components/ui/badge";
 import { requireBusinessAccess } from "@/lib/auth/require-admin";
@@ -80,7 +81,7 @@ async function loadModuleRows(supabase, business, section) {
   return [];
 }
 
-export async function BusinessModulePage({ businessCode, section, query = {} }) {
+export async function BusinessModulePage({ businessCode, section, query = {}, embedded = false }) {
   const workspace = getWorkspaceConfig(businessCode);
   const moduleConfig = workspace?.modules.find((candidate) => candidate.slug === section);
   if (!workspace || !moduleConfig) notFound();
@@ -92,7 +93,9 @@ export async function BusinessModulePage({ businessCode, section, query = {} }) 
     memberships.some(
       (membership) =>
         membership.business_id === business.id &&
-        ["business_admin", "operations_staff"].includes(membership.roles?.code),
+        ["business_admin", "operations_staff", "restaurant_cashier"].includes(
+          membership.roles?.code,
+        ),
     );
   const rows = await loadModuleRows(supabase, business, section);
   let restaurantOrders =
@@ -104,6 +107,16 @@ export async function BusinessModulePage({ businessCode, section, query = {} }) 
           )
           .eq("business_id", business.id)
           .eq("order_type", "restaurant")
+          .in(
+            "status",
+            query.view === "closed"
+              ? ["completed"]
+              : query.view === "void"
+                ? ["cancelled", "rejected"]
+                : query.view === "ready"
+                  ? ["ready"]
+                  : ["new", "contacted", "confirmed", "preparing", "ready"],
+          )
           .order("created_at", { ascending: false })
           .limit(50)
       : null;
@@ -115,6 +128,16 @@ export async function BusinessModulePage({ businessCode, section, query = {} }) 
       )
       .eq("business_id", business.id)
       .eq("order_type", "restaurant")
+      .in(
+        "status",
+        query.view === "closed"
+          ? ["completed"]
+          : query.view === "void"
+            ? ["cancelled", "rejected"]
+            : query.view === "ready"
+              ? ["ready"]
+              : ["new", "contacted", "confirmed", "preparing", "ready"],
+      )
       .order("created_at", { ascending: false })
       .limit(50);
   }
@@ -128,12 +151,36 @@ export async function BusinessModulePage({ businessCode, section, query = {} }) 
         )
         .limit(1000)
     : null;
+  if (restaurantOrders?.data?.length) {
+    const { data: tracking } = await supabase
+      .from("dining_sessions")
+      .select("origin_order,order_number")
+      .eq("business_id", business.id)
+      .in(
+        "origin_order",
+        restaurantOrders.data.map((o) => o.id),
+      );
+    const numbers = new Map((tracking ?? []).map((t) => [t.origin_order, t.order_number]));
+    restaurantOrders.data = restaurantOrders.data.map((o) => ({
+      ...o,
+      tracking_id: numbers.has(o.id) ? "FH-" + String(numbers.get(o.id)).padStart(6, "0") : null,
+    }));
+    if (query.q)
+      restaurantOrders.data = restaurantOrders.data.filter((o) =>
+        [o.reference, o.tracking_id, o.customer_name_snapshot, o.customer_phone_snapshot]
+          .join(" ")
+          .toLowerCase()
+          .includes(String(query.q).trim().toLowerCase().slice(0, 80)),
+      );
+  }
   const canManageOrders =
     isSuperAdmin ||
     memberships.some(
       (membership) =>
         membership.business_id === business.id &&
-        ["business_admin", "operations_staff"].includes(membership.roles?.code),
+        ["business_admin", "operations_staff", "restaurant_cashier"].includes(
+          membership.roles?.code,
+        ),
     );
   const today = new Intl.DateTimeFormat("en-US", {
     timeZone: "Asia/Colombo",
@@ -189,35 +236,41 @@ export async function BusinessModulePage({ businessCode, section, query = {} }) 
       : null;
   return (
     <div className="mx-auto max-w-6xl">
-      <Link
-        href={`/admin/${businessCode}`}
-        className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[var(--muted)] hover:text-[var(--ink)]"
-      >
-        <ChevronLeft className="size-4" /> {workspace.name} workspace
-      </Link>
-
-      <div className="mt-5 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
-        <div>
-          <p className="text-sm font-semibold" style={{ color: workspace.color }}>
-            {workspace.name}
-          </p>
-          <h1 className="font-display mt-1 text-4xl font-black tracking-[-0.055em] sm:text-5xl">
-            {moduleConfig.label}
-          </h1>
-          <p className="mt-3 max-w-2xl text-[var(--muted)]">{moduleConfig.description}</p>
-        </div>
-        <Link
-          href={workspace.publicHref}
-          target="_blank"
-          className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[var(--line)] bg-white px-5 text-sm font-bold"
-        >
-          Public site <ExternalLink className="size-4" />
-        </Link>
-      </div>
-
-      <div className="mt-6">
-        <WorkspaceNav workspace={workspace} businessCode={businessCode} section={section} />
-      </div>
+      {!embedded && (
+        <>
+          {" "}
+          <Link
+            href={`/admin/${businessCode}`}
+            className="inline-flex min-h-11 items-center gap-2 text-sm font-bold text-[var(--muted)] hover:text-[var(--ink)]"
+          >
+            <ChevronLeft className="size-4" /> {workspace.name} workspace
+          </Link>
+          <div className="mt-5 flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
+            <div>
+              <p className="text-sm font-semibold" style={{ color: workspace.color }}>
+                {workspace.name}
+              </p>
+              <h1 className="font-display mt-1 text-4xl font-black tracking-[-0.055em] sm:text-5xl">
+                {moduleConfig.label}
+              </h1>
+              <p className="mt-3 max-w-2xl text-[var(--muted)]">{moduleConfig.description}</p>
+            </div>
+            <Link
+              href={workspace.publicHref}
+              target="_blank"
+              className="inline-flex min-h-11 items-center justify-center gap-2 rounded-full border border-[var(--line)] bg-white px-5 text-sm font-bold"
+            >
+              Public site <ExternalLink className="size-4" />
+            </Link>
+          </div>
+          <div className="mt-6">
+            <WorkspaceNav workspace={workspace} businessCode={businessCode} section={section} />
+          </div>
+        </>
+      )}
+      {businessCode === "restaurant" && section === "customers" && (
+        <DiningHistory db={supabase} business={business.id} page={query?.diningPage} />
+      )}
       {section === "activity" && (
         <ActivityReport supabase={supabase} business={business} query={query} />
       )}

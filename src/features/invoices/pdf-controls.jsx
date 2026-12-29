@@ -6,12 +6,12 @@ import { invoiceModel } from "./document-model";
 export function PdfControls({ invoice, business }) {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  async function download() {
+  async function download(share = false) {
     setBusy(true);
     setError("");
     try {
       const { downloadInvoicePdf } = await import("./pdf-document");
-      await downloadInvoicePdf(invoiceModel(invoice, business));
+      await downloadInvoicePdf(invoiceModel(invoice, business), share);
     } catch (cause) {
       setError(cause.message || "PDF could not be generated. Try again.");
     } finally {
@@ -20,7 +20,7 @@ export function PdfControls({ invoice, business }) {
   }
   return (
     <>
-      <button className="reception-button" disabled={busy} onClick={download}>
+      <button className="reception-button" disabled={busy} onClick={() => download(false)}>
         {busy ? "Preparing PDF…" : "Download PDF"}
       </button>
       <button
@@ -32,6 +32,11 @@ export function PdfControls({ invoice, business }) {
       >
         Print
       </button>
+      {business === "cosmetics" && (
+        <button className="reception-button" disabled={busy} onClick={() => download(true)}>
+          Share PDF
+        </button>
+      )}
       {error && <p role="alert">{error}</p>}
     </>
   );

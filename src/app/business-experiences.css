@@ -2715,3 +2715,25 @@
     color: #635d55;
   }
 }
+
+.hero-slideshow {
+  position: relative;
+}
+.business-site .campaign-controls button {
+  min-height: 44px;
+  min-width: 44px;
+}
+.beauty-edits:has(> :only-child) {
+  grid-template-columns: 1fr;
+}
+
+.business-site .hero-slideshow .campaign-controls > button {
+  display: grid;
+}
+@media (max-width: 36rem) {
+  .business-site .hero-slideshow .campaign-controls {
+    right: 0.5rem;
+    bottom: 0.35rem;
+    gap: 0;
+  }
+}

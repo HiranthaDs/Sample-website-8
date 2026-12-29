@@ -2,7 +2,7 @@ import Link from "next/link";
 import { DownloadReport } from "./download-report";
 import { formatDate } from "@/lib/utils";
 
-export async function ActivityReport({ supabase, business, query }) {
+export async function ActivityReport({ supabase, business, query, pagePrefix = "?page=" }) {
   const page = /^\d{1,5}$/.test(query.page ?? "") ? Math.max(1, Number(query.page)) : 1;
   const { data, error } = await supabase
     .from("audit_logs")
@@ -40,12 +40,12 @@ export async function ActivityReport({ supabase, business, query }) {
       )}
       <nav aria-label="Activity pages">
         {page > 1 && (
-          <Link className="reception-button" href={`?page=${page - 1}`}>
+          <Link className="reception-button" href={pagePrefix + (page - 1)}>
             Previous
           </Link>
         )}
         {data.length > 50 && (
-          <Link className="reception-button" href={`?page=${page + 1}`}>
+          <Link className="reception-button" href={pagePrefix + (page + 1)}>
             Next
           </Link>
         )}

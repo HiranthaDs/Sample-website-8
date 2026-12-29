@@ -15,7 +15,11 @@ export async function OrderInvoicePage({ businessCode, query }) {
   const [order, invoice, access] = await Promise.all([
     admin.supabase
       .from("orders")
-      .select("id, reference, customer_name_snapshot, final_agreed_total, status")
+      .select(
+        businessCode === "cosmetics"
+          ? "id, reference, customer_name_snapshot, final_agreed_total, status, payment_status, secondary_phone"
+          : "id, reference, customer_name_snapshot, final_agreed_total, status",
+      )
       .eq("business_id", admin.business.id)
       .eq("order_type", businessCode)
       .eq("id", id)
@@ -31,6 +35,15 @@ export async function OrderInvoicePage({ businessCode, query }) {
     editorialPermissions(admin, admin.business.id, { permission: "orders" }),
   ]);
   if (order.error || !order.data) return <p role="alert">Order unavailable or access denied.</p>;
+  if (businessCode === "cosmetics" && invoice.data)
+    invoice.data = {
+      ...invoice.data,
+      snapshot: {
+        ...invoice.data.snapshot,
+        payment_status: order.data.payment_status,
+        phone2: order.data.secondary_phone,
+      },
+    };
   return (
     <div>
       <div className="invoice-actions">

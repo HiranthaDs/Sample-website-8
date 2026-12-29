@@ -1,142 +1,20 @@
 "use client";
 
+import { getEditorConfig } from "./config";
 import { ArrowDown, ArrowUp, ImagePlus, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
+import { useRouter } from "next/navigation";
+import { WorkspaceDialog } from "@/components/admin/workspace-dialog";
+import { ItemCardContent } from "@/components/admin/item-card-content";
+import { BundleContents } from "./bundle-contents";
+import { QuickPrice } from "./quick-price";
 import { Button } from "@/components/ui/button";
 import { compressImage } from "./compress-image";
+import { countryCode, countryFlag, countryOptions } from "@/lib/countries";
+import "flag-icons/css/flag-icons.min.css";
 
 const inputClass = "min-h-11 w-full rounded-lg border border-[var(--line)] bg-white px-3 py-2";
-
-function CategoryPicker({ field, value, categories, disabled, business, canPublish, onCreated }) {
-  const selected = categories.find((category) => category.id === value);
-  const [query, setQuery] = useState(selected?.name ?? "");
-  const [selectedId, setSelectedId] = useState(value ?? "");
-  const [creating, setCreating] = useState(false);
-  const [newName, setNewName] = useState("");
-  const [busy, setBusy] = useState(false);
-  const [message, setMessage] = useState(null);
-  const visible = categories.filter((category) =>
-    category.name.toLowerCase().includes(query.trim().toLowerCase()),
-  );
-
-  async function createCategory() {
-    const name = newName.trim();
-    if (name.length < 2) {
-      setMessage("Use at least 2 characters.");
-      return;
-    }
-    setBusy(true);
-    setMessage(null);
-    const body = new FormData();
-    body.set(
-      "record",
-      JSON.stringify({
-        id: crypto.randomUUID(),
-        revision: null,
-        action: canPublish ? "publish" : "draft",
-        fields: { name, description: "", display_order: "0" },
-        images: [],
-      }),
-    );
-    try {
-      const response = await fetch("/api/admin/editorial/" + business + "/categories", {
-        method: "POST",
-        body,
-      });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error || "The category could not be added.");
-      const category = { id: result.id, name, publication_status: result.publication_status };
-      onCreated(category);
-      setSelectedId(category.id);
-      setQuery(category.name);
-      setNewName("");
-      setCreating(false);
-    } catch (error) {
-      setMessage(error.message);
-    } finally {
-      setBusy(false);
-    }
-  }
-
-  return (
-    <div className="grid content-start gap-2 sm:col-span-2">
-      <label htmlFor={"entry-search-" + field.name} className="text-sm font-semibold">
-        {field.label}
-      </label>
-      <input
-        id={"entry-search-" + field.name}
-        className={inputClass}
-        value={query}
-        disabled={disabled}
-        placeholder="Type to search categories"
-        onChange={(event) => setQuery(event.target.value)}
-        role="combobox"
-        aria-autocomplete="list"
-        aria-controls="category-options"
-        aria-expanded="true"
-      />
-      <input type="hidden" name={field.name} value={selectedId} />
-      <div
-        id="category-options"
-        className="grid max-h-44 gap-1 overflow-y-auto rounded-lg border p-1"
-      >
-        {visible.map((category) => (
-          <button
-            key={category.id}
-            type="button"
-            className="flex min-h-10 items-center justify-between rounded-md px-3 text-left text-sm hover:bg-neutral-100"
-            onClick={() => {
-              setSelectedId(category.id);
-              setQuery(category.name);
-            }}
-          >
-            <span>{category.name}</span>
-            {category.publication_status !== "published" && (
-              <span className="text-xs text-[var(--muted)]">Draft</span>
-            )}
-          </button>
-        ))}
-        {!visible.length && (
-          <p className="px-3 py-2 text-sm text-[var(--muted)]">No matching category.</p>
-        )}
-      </div>
-      {!creating ? (
-        <button
-          type="button"
-          className="min-h-10 justify-self-start text-sm font-semibold text-[var(--focus)] underline underline-offset-4"
-          onClick={() => setCreating(true)}
-          disabled={disabled}
-        >
-          + Add new category
-        </button>
-      ) : (
-        <div className="grid gap-2 rounded-lg border border-dashed border-[var(--line)] bg-neutral-50 p-3 sm:grid-cols-[1fr_auto]">
-          <label className="sr-only" htmlFor="new-category-name">
-            New category name
-          </label>
-          <input
-            id="new-category-name"
-            className={inputClass}
-            value={newName}
-            maxLength={100}
-            placeholder="New category name"
-            onChange={(event) => setNewName(event.target.value)}
-          />
-          <button
-            type="button"
-            className="min-h-11 rounded-lg bg-[var(--ink)] px-4 font-semibold text-white"
-            onClick={createCategory}
-            disabled={busy}
-          >
-            {busy ? "Adding…" : "Add category"}
-          </button>
-          {message && <p className="text-sm text-red-800 sm:col-span-2">{message}</p>}
-        </div>
-      )}
-    </div>
-  );
-}
 
 export function OfferTargetFields({
   initialType,
@@ -144,92 +22,187 @@ export function OfferTargetFields({
   targets,
   business,
   disabled,
+  onChoose,
   isNew = true,
 }) {
   const itemType = business === "villa" ? "room_type" : "catalog_item";
   const [targetType, setTargetType] = useState(isNew ? itemType : initialType || itemType);
   const [targetId, setTargetId] = useState(initialId || "");
   const [search, setSearch] = useState("");
+  const searchRef = useRef(null);
+  const changeRef = useRef(null);
+  const restoreFocus = useRef(false);
+  const [collapsed, setCollapsed] = useState(Boolean(isNew && initialId && onChoose));
+  useEffect(() => {
+    if (restoreFocus.current) {
+      (collapsed ? changeRef : searchRef).current?.focus();
+      restoreFocus.current = false;
+    }
+  }, [collapsed]);
   const options =
     targets?.[
       targetType === "category" ? "categories" : business === "villa" ? "rooms" : "items"
     ] ?? [];
   const visible = options.filter((item) => item.name.toLowerCase().includes(search.toLowerCase()));
+  const chosen = options.find((item) => item.id === targetId);
+  if (collapsed && chosen)
+    return (
+      <fieldset className="mb-6 rounded-2xl border p-4">
+        <legend className="px-2 font-semibold">Offer for</legend>
+        {chosen.revision && <QuickPrice key={chosen.id} business={business} item={chosen} />}
+        <input type="hidden" name="target_type" value={targetType} />
+        <input type="hidden" name="target_id" value={targetId} />
+        <div className="flex items-center gap-3">
+          <ItemCardContent item={chosen} />
+          <button
+            type="button"
+            className="min-h-11 rounded-full border px-4"
+            disabled={disabled}
+            ref={changeRef}
+            onClick={() => {
+              restoreFocus.current = true;
+              setCollapsed(false);
+              onChoose?.(false);
+            }}
+          >
+            Change selection
+          </button>
+        </div>
+      </fieldset>
+    );
   return (
     <fieldset
       disabled={disabled}
       className="grid gap-3 rounded-xl border border-[var(--line)] bg-neutral-50 p-4 sm:col-span-2"
     >
-      <legend className="font-bold">Select the item for this offer</legend>
-      <label htmlFor="entry-target_type">Applies to</label>
-      <select
-        id="entry-target_type"
-        name="target_type"
-        className={inputClass}
-        value={targetType}
-        onChange={(event) => {
-          setTargetType(event.target.value);
-          setTargetId("");
-          setSearch("");
-        }}
-      >
-        <option value={itemType}>
-          {business === "villa" ? "Choose a room" : "Choose an item"}
-        </option>
-        {business !== "villa" && <option value="category">Choose a category</option>}
-        <option value="all">{business === "villa" ? "All rooms" : "All items"}</option>
-      </select>
+      <legend className="font-bold">
+        {business === "villa" ? "Choose a room for this offer" : "Choose an item for this offer"}
+      </legend>
       <input type="hidden" name="target_id" value={targetId} />
       {targetType !== "all" && (
         <>
           <label htmlFor="offer-item-search">Search existing records</label>
           <input
+            ref={searchRef}
             id="offer-item-search"
             className={inputClass}
             value={search}
             onChange={(event) => setSearch(event.target.value)}
             placeholder="Search by name"
           />
-          <p className="text-sm">{options.length} records in this business - choose one</p>
-          <div className="grid max-h-72 gap-2 overflow-y-auto" aria-label="Offer items">
+
+          <div className="settings-offer-list" role="radiogroup" aria-label="Offer items">
             {visible.map((item) => (
-              <label
-                key={item.id}
-                className="flex min-h-11 cursor-pointer items-center gap-3 rounded-lg border bg-white p-3"
-              >
+              <label key={item.id} className="studio-item-card selectable">
                 <input
                   type="radio"
                   name="offer_selection"
                   value={item.id}
                   checked={targetId === item.id}
                   required={!targetId}
-                  onChange={() => setTargetId(item.id)}
+                  onClick={() => {
+                    if (isNew && onChoose && targetId === item.id) {
+                      restoreFocus.current = true;
+                      setCollapsed(true);
+                      onChoose(true);
+                    }
+                  }}
+                  onChange={() => {
+                    restoreFocus.current = Boolean(isNew && onChoose);
+                    setTargetId(item.id);
+                    onChoose?.(true);
+                    if (isNew && onChoose) setCollapsed(true);
+                  }}
                 />
-                <span>
-                  {item.name} <small>({item.publication_status})</small>
-                </span>
+                <ItemCardContent item={item} />
               </label>
             ))}
             {!visible.length && (
               <p>No matching records. Add items in this business catalogue first.</p>
             )}
           </div>
-          {!targetId && <p className="text-sm">Select a record before saving.</p>}
         </>
       )}
+      <details className="scope-options" open={targetType !== itemType || undefined}>
+        <summary>Other offer targets</summary> <label htmlFor="entry-target_type">Applies to</label>
+        <select
+          id="entry-target_type"
+          name="target_type"
+          className={inputClass}
+          value={targetType}
+          onChange={(event) => {
+            setTargetType(event.target.value);
+            setTargetId("");
+            onChoose?.(event.target.value === "all");
+            setSearch("");
+          }}
+        >
+          <option value={itemType}>
+            {business === "villa" ? "Choose a room" : "Choose an item"}
+          </option>
+          {business !== "villa" && <option value="category">Choose a category</option>}
+          <option value="all">{business === "villa" ? "All rooms" : "All items"}</option>
+        </select>
+      </details>
     </fieldset>
   );
 }
 
-function EditorField({
-  field,
-  value,
-  categories,
-  disabled,
-  business,
-  canPublish,
-  onCategoryCreated,
-}) {
+function fieldGroup(field) {
+  if (["target_type", "target_id"].includes(field.name)) return null;
+  if (field.name === "contents") return "Package contents";
+  if (
+    field.type === "money" ||
+    ["offer_type", "minimum_quantity", "minimum_nights"].includes(field.name)
+  )
+    return "Pricing and conditions";
+  if (
+    field.name.startsWith("max_") ||
+    ["amenities", "bed_configuration", "room_size_text"].includes(field.name)
+  )
+    return "Room and guests";
+  if (field.type === "datetime-local" || ["priority", "terms"].includes(field.name))
+    return "Schedule and terms";
+  if (field.detail) return "Product information";
+  if (
+    field.type === "checkbox" ||
+    field.name === "display_order" ||
+    field.name.startsWith("availability_")
+  )
+    return "Visibility and availability";
+  return "Details";
+}
+
+function CountrySelect({ props, value }) {
+  const [selected, setSelected] = useState(value || "");
+  const code = countryCode(selected);
+  const selectProps = { ...props };
+  delete selectProps.defaultValue;
+  return (
+    <div className="flex items-center gap-2">
+      {code && <span className={"fi fi-" + code.toLowerCase()} aria-hidden="true" />}
+      <select
+        {...selectProps}
+        value={selected}
+        onChange={(event) => setSelected(event.target.value)}
+      >
+        <option value="">Choose a country</option>
+        {value && !countryOptions.some((country) => country.name === value) && (
+          <option value={value}>
+            {countryFlag(value)} {value}
+          </option>
+        )}
+        {countryOptions.map((country) => (
+          <option key={country.code} value={country.name}>
+            {countryFlag(country.code)} {country.name}
+          </option>
+        ))}
+      </select>
+    </div>
+  );
+}
+
+function EditorField({ field, value, categories, disabled, targets }) {
   const props = {
     id: "entry-" + field.name,
     name: field.name,
@@ -267,16 +240,29 @@ function EditorField({
         </select>
       );
       break;
+    case "country":
+      control = <CountrySelect props={props} value={value} />;
+      break;
     case "category":
+      control = (
+        <select {...props}>
+          <option value="">Uncategorized</option>
+          {categories.map((category) => (
+            <option key={category.id} value={category.id}>
+              {category.name}
+              {category.publication_status === "published"
+                ? ""
+                : " (" + category.publication_status + ")"}
+            </option>
+          ))}
+        </select>
+      );
+      break;
+    case "contents":
       return (
-        <CategoryPicker
-          field={field}
-          value={value}
-          categories={categories}
-          disabled={disabled}
-          business={business}
-          canPublish={canPublish}
-          onCreated={onCategoryCreated}
+        <BundleContents
+          items={targets?.rooms?.length ? targets.rooms : (targets?.items ?? [])}
+          initial={value}
         />
       );
     case "money":
@@ -317,19 +303,23 @@ function EditorField({
 }
 
 export function EditorForm({
+  onSaved,
+  limitedInitially = false,
   config,
   business,
   section,
   record,
   initialValues,
   initialImages,
-  categories,
+  categories: initialCategories,
   access,
   baseHref,
   recordId,
   imagesAvailable,
   offerTargets,
 }) {
+  const [categories, setCategories] = useState(initialCategories);
+  const [newCategory, setNewCategory] = useState(null);
   const [images, setImages] = useState(() =>
     initialImages.map((image, index) => ({ ...image, previous: index, key: String(index) })),
   );
@@ -342,20 +332,25 @@ export function EditorForm({
   const [saving, setSaving] = useState(false);
   const [dirty, setDirty] = useState(false);
   const [error, setError] = useState(null);
-  const [categoryOptions, setCategoryOptions] = useState(categories);
+  const router = useRouter();
+  const [saved, setSaved] = useState(null);
+  const [offerReady, setOfferReady] = useState(Boolean(record || initialValues.target_id));
+  const [advancedOffer, setAdvancedOffer] = useState(Boolean(record));
+  const [limited, setLimited] = useState(
+    limitedInitially || Boolean(record && initialValues.ends_at),
+  );
+  const quickOffer = config.table === "offers" && !advancedOffer;
   const localUrls = useRef(new Set());
   const resultError = useRef(null);
   const status = record?.publication_status;
   const published = status === "published";
-  const hiddenInCustomEditor = new Set(["target_type", "target_id"]);
-  const advanced = config.fields.filter(
-    (field) =>
-      !hiddenInCustomEditor.has(field.name) &&
-      (field.detail || field.type === "checkbox" || field.name === "display_order"),
-  );
-  const basics = config.fields.filter(
-    (field) => !hiddenInCustomEditor.has(field.name) && !advanced.includes(field),
-  );
+  const fieldGroups = new Map();
+  for (const field of config.fields) {
+    const group = fieldGroup(field);
+    if (!fieldGroups.has(group)) fieldGroups.set(group, []);
+    fieldGroups.get(group).push(field);
+  }
+  fieldGroups.delete(null);
 
   useEffect(() => {
     const urls = localUrls.current;
@@ -453,7 +448,8 @@ export function EditorForm({
 
   async function submit(event) {
     event.preventDefault();
-    if (saving || processing) return;
+    event.stopPropagation();
+    if (saving || processing || saved || (config.table === "offers" && !offerReady)) return;
     const form = new FormData(event.currentTarget);
     const action = event.nativeEvent.submitter?.value ?? (published ? "publish" : "draft");
     if (action !== "unpublish" && images.some((image) => !image.alt.trim())) {
@@ -473,6 +469,10 @@ export function EditorForm({
               field.type === "checkbox" ? form.has(field.name) : String(form.get(field.name) ?? ""),
             ]),
           );
+    if (config.table === "offers" && action !== "unpublish" && !limited) {
+      fields.ends_at = "infinity";
+      fields.terms = "";
+    }
     body.set(
       "record",
       JSON.stringify({
@@ -506,10 +506,15 @@ export function EditorForm({
         return;
       }
       setDirty(false);
-      window.setTimeout(
-        () => window.location.assign(baseHref + "?edit=" + result.id + "&saved=" + action),
-        0,
-      );
+      if (onSaved) {
+        onSaved({
+          id: result.id,
+          name: fields.name,
+          publication_status: action === "publish" ? "published" : "draft",
+        });
+        return;
+      }
+      setSaved({ action, id: result.id });
     } catch {
       setError("The save could not be confirmed. Reload the editor before trying again.");
     } finally {
@@ -517,8 +522,50 @@ export function EditorForm({
     }
   }
 
+  function continueEditing() {
+    router.replace(baseHref + "?edit=" + saved.id);
+    router.refresh();
+  }
+
   return (
-    <form method="post" onSubmit={submit} onChange={() => setDirty(true)} className="mt-6">
+    <form
+      method="post"
+      onSubmit={submit}
+      onChange={(e) => {
+        setDirty(true);
+        if (e.target.name === "offer_type" && ["quantity", "long_stay"].includes(e.target.value))
+          setAdvancedOffer(true);
+      }}
+      className="mt-6"
+    >
+      {business === "cosmetics" && section === "products" && access.write && (
+        <button
+          type="button"
+          className="settings-section-button"
+          onClick={() => setNewCategory(crypto.randomUUID())}
+        >
+          Add new category
+        </button>
+      )}
+      {newCategory && (
+        <WorkspaceDialog title="Add category" onDismiss={() => setNewCategory(null)}>
+          <EditorForm
+            config={getEditorConfig("cosmetics", "categories")}
+            business="cosmetics"
+            section="categories"
+            recordId={newCategory}
+            initialValues={{}}
+            initialImages={[]}
+            categories={[]}
+            access={access}
+            imagesAvailable={imagesAvailable}
+            onSaved={(category) => {
+              setCategories([...categories, category]);
+              setNewCategory(null);
+            }}
+          />
+        </WorkspaceDialog>
+      )}
       {!imagesAvailable && (
         <p className="mb-5 rounded-lg border border-amber-200 bg-amber-50 p-3 text-sm text-amber-950">
           You can save the details below. Image uploads
@@ -528,6 +575,7 @@ export function EditorForm({
       )}
       {config.table === "offers" && (
         <OfferTargetFields
+          onChoose={setOfferReady}
           isNew={!record}
           initialType={initialValues.target_type}
           initialId={initialValues.target_id}
@@ -536,236 +584,291 @@ export function EditorForm({
           disabled={saving || !access.write}
         />
       )}
-      <fieldset disabled={saving || !access.write} className="grid gap-5 sm:grid-cols-2">
-        <legend className="mb-5 text-lg font-bold">{config.label} details</legend>
-        {basics.map((field) => (
-          <EditorField
-            key={field.name}
-            field={field}
-            value={initialValues[field.name]}
-            categories={categoryOptions}
-            business={business}
-            canPublish={access.publish}
-            onCategoryCreated={(category) =>
-              setCategoryOptions((current) =>
-                [...current.filter((item) => item.id !== category.id), category].sort((a, b) =>
-                  a.name.localeCompare(b.name),
-                ),
-              )
-            }
-            disabled={!imagesAvailable && field.name === "amenities"}
-          />
-        ))}
-      </fieldset>
-      {advanced.length > 0 && (
-        <details className="mt-6 rounded-xl border border-[var(--line)] bg-neutral-50 px-4">
-          <summary className="flex min-h-11 cursor-pointer items-center font-semibold">
-            Additional details
-          </summary>
-          <fieldset disabled={saving || !access.write} className="grid gap-4 pb-4 sm:grid-cols-2">
-            <legend className="sr-only">Additional details</legend>
-            {advanced.map((field) => (
-              <EditorField
-                key={field.name}
-                field={field}
-                value={initialValues[field.name]}
-                categories={categoryOptions}
-                business={business}
-                canPublish={access.publish}
-                onCategoryCreated={(category) =>
-                  setCategoryOptions((current) =>
-                    [...current.filter((item) => item.id !== category.id), category].sort((a, b) =>
-                      a.name.localeCompare(b.name),
-                    ),
-                  )
-                }
-              />
-            ))}
-          </fieldset>
-        </details>
-      )}
-      {config.maxImages > 0 && imagesAvailable && (
-        <fieldset
-          className="mt-8 border-t border-[var(--line)] pt-4"
-          disabled={saving || processing || !access.write}
-        >
-          <legend className="pr-3 text-lg font-bold">Images</legend>
-          <p className="text-sm text-[var(--muted)]">
-            {images.length} of {config.maxImages} images. The first is the cover. Add a short
-            description for each photo.
-          </p>
-          <p className="mt-2 text-sm text-[var(--muted)]">
-            JPEG, PNG, WebP or AVIF, up to 20 MB each. HEIC/HEIF needs exporting first. Only
-            optimized copies are uploaded.
-          </p>
-          {images.length > 0 && (
-            <ul className="mt-4 grid gap-3 sm:grid-cols-2">
-              {images.map((image, index) => (
-                <li
-                  key={image.key}
-                  className="overflow-hidden rounded-xl border border-[var(--line)]"
+      <fieldset
+        disabled={config.table === "offers" && !offerReady}
+        hidden={config.table === "offers" && !offerReady}
+      >
+        {config.table === "offers" && (
+          <button
+            className="settings-section-button"
+            type="button"
+            aria-pressed={advancedOffer}
+            onClick={() => setAdvancedOffer(!advancedOffer)}
+          >
+            {advancedOffer ? "Quick offer" : "All offer details"}
+          </button>
+        )}
+        {config.table === "offers" && (
+          <label className="settings-section-button">
+            <input
+              type="checkbox"
+              checked={limited}
+              onChange={(e) => setLimited(e.target.checked)}
+            />
+            Limited time offer
+          </label>
+        )}
+        {Array.from(fieldGroups, ([group, fields]) => (
+          <fieldset
+            className="settings-editor-group"
+            key={group}
+            hidden={config.table === "offers" && group === "Schedule and terms" && !limited}
+            disabled={saving || !access.write}
+          >
+            <legend>
+              {group === "Product information" && section === "menu" ? "Dish information" : group}
+            </legend>
+            <div>
+              {fields.map((field) => (
+                <div
+                  key={field.name}
+                  hidden={
+                    quickOffer &&
+                    ![
+                      "title",
+                      "short_description",
+                      "terms",
+                      "offer_type",
+                      "offer_value",
+                      "starts_at",
+                      "ends_at",
+                      "homepage_visible",
+                    ].includes(field.name)
+                  }
                 >
-                  {image.url ? (
-                    // Local blob previews and short-lived signed URLs are already compressed.
-                    // eslint-disable-next-line @next/next/no-img-element
-                    <img
-                      src={image.url}
-                      alt={image.alt || "Image preview"}
-                      className="aspect-video w-full bg-neutral-100 object-contain"
-                    />
-                  ) : (
-                    <p className="grid aspect-video place-items-center bg-neutral-100 px-3 text-center text-sm">
-                      Preview unavailable. Reload to try again.
-                    </p>
-                  )}
-                  <div className="grid gap-2 p-3">
-                    <label className="grid gap-1 text-sm font-medium">
-                      Image description
-                      <input
-                        className={inputClass}
-                        maxLength={300}
-                        value={image.alt}
-                        onChange={(event) =>
-                          setImages(
-                            images.map((item, at) =>
-                              at === index ? { ...item, alt: event.target.value } : item,
-                            ),
-                          )
-                        }
-                      />
-                    </label>
-                    <div className="flex flex-wrap items-center gap-2 text-sm">
-                      <span className="mr-auto text-[var(--muted)]">
-                        {image.originalBytes
-                          ? Math.ceil(image.originalBytes / 1024) + " KB → "
-                          : ""}
-                        {Math.ceil(image.bytes / 1024)} KB
-                        {image.width && ` / ${image.width} x ${image.height}px`}
-                        {image.originalBytes > image.bytes &&
-                          ` / ${Math.round((1 - image.bytes / image.originalBytes) * 100)}% smaller`}
-                        {image.whiteBackground && " / JPEG with white background"}
-                      </span>
-                      <button
-                        className="grid size-11 place-items-center rounded-lg border"
-                        type="button"
-                        onClick={() => shiftImage(index, -1)}
-                        disabled={index === 0}
-                        aria-label={"Move image " + (index + 1) + " earlier"}
-                      >
-                        <ArrowUp size={16} />
-                      </button>
-                      <button
-                        className="grid size-11 place-items-center rounded-lg border"
-                        type="button"
-                        onClick={() => shiftImage(index, 1)}
-                        disabled={index === images.length - 1}
-                        aria-label={"Move image " + (index + 1) + " later"}
-                      >
-                        <ArrowDown size={16} />
-                      </button>
-                      <button
-                        className="grid size-11 place-items-center rounded-lg border"
-                        type="button"
-                        onClick={() => removeImage(index)}
-                        aria-label={"Remove image " + (index + 1)}
-                      >
-                        <X size={16} />
-                      </button>
-                    </div>
-                  </div>
-                </li>
+                  <EditorField
+                    key={field.name}
+                    field={field}
+                    value={initialValues[field.name]}
+                    categories={categories}
+                    targets={offerTargets}
+                    disabled={
+                      (!imagesAvailable && field.name === "amenities") ||
+                      (config.table === "offers" && !limited && field.name === "ends_at")
+                    }
+                  />
+                </div>
               ))}
-            </ul>
-          )}
-          {access.media && images.length < config.maxImages && (
-            <label className="mt-4 inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-4 font-semibold focus-within:outline-2">
-              <ImagePlus size={18} aria-hidden="true" /> Add images
-              <input
-                type="file"
-                accept="image/jpeg,image/png,image/webp,image/avif"
-                multiple
-                className="sr-only"
-                onChange={addImages}
-              />
-            </label>
-          )}
-        </fieldset>
-      )}
-      {access.write && (
-        <div className="editor-save-actions sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-10 -mx-4 mt-6 grid gap-2 border-y border-[var(--line)] bg-white/95 px-4 py-3 shadow-sm backdrop-blur sm:mx-0 sm:rounded-xl sm:border lg:bottom-0">
-          {error && (
-            <p
-              ref={resultError}
-              tabIndex={-1}
-              role="alert"
-              className="rounded-lg bg-red-50 p-3 text-sm text-red-900"
-            >
-              {error}
+            </div>
+          </fieldset>
+        ))}
+        {config.maxImages > 0 && imagesAvailable && (
+          <fieldset
+            className="mt-8 border-t border-[var(--line)] pt-4"
+            disabled={saving || processing || !access.write}
+          >
+            <legend className="pr-3 text-lg font-bold">Images</legend>
+            <p className="text-sm text-[var(--muted)]">
+              {images.length} of {config.maxImages} images. The first is the cover. Add a short
+              description for each photo.
             </p>
-          )}
-          <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
-            <p role="status" className="text-sm font-medium text-[var(--muted)]">
-              {processing
-                ? imageProgress || "Compressing images..."
-                : saving
-                  ? "Saving…"
-                  : imageProgress ||
-                    (dirty
-                      ? "Unsaved changes"
-                      : published
-                        ? "Published on the website"
-                        : "Drafts stay private")}
+            <p className="mt-2 text-sm text-[var(--muted)]">
+              JPEG, PNG, WebP or AVIF, up to 20 MB each. HEIC/HEIF needs exporting first. Only
+              optimized copies are uploaded.
             </p>
-            <div className="flex flex-wrap gap-2">
-              {processing && (
-                <Button type="button" variant="outline" onClick={() => imageAbort.current?.abort()}>
-                  Stop processing
-                </Button>
-              )}
-              {!processing && retryCount > 0 && (
-                <Button
-                  type="button"
-                  variant="outline"
-                  disabled={saving}
-                  onClick={() => processImages([...failedImages.current])}
-                >
-                  Retry {retryCount} image(s)
-                </Button>
-              )}
-              {(!published || config.siteKind) && (
-                <Button
-                  variant="outline"
-                  type="submit"
-                  value="draft"
-                  disabled={saving || processing}
-                >
-                  Save draft
-                </Button>
-              )}
-              {access.publish && (
-                <Button
-                  variant="yellow"
-                  type="submit"
-                  value="publish"
-                  disabled={saving || processing}
-                >
-                  {published ? "Save changes" : "Publish"}
-                </Button>
-              )}
-              {access.publish && published && (
-                <Button
-                  variant="outline"
-                  type="submit"
-                  value="unpublish"
-                  formNoValidate
-                  disabled={saving || processing}
-                >
-                  Unpublish
-                </Button>
-              )}
+            {images.length > 0 && (
+              <ul className="mt-4 grid gap-3 sm:grid-cols-2">
+                {images.map((image, index) => (
+                  <li
+                    key={image.key}
+                    className="overflow-hidden rounded-xl border border-[var(--line)]"
+                  >
+                    {image.url ? (
+                      // Local blob previews and short-lived signed URLs are already compressed.
+                      // eslint-disable-next-line @next/next/no-img-element
+                      <img
+                        src={image.url}
+                        alt={image.alt || "Image preview"}
+                        className="aspect-video w-full bg-neutral-100 object-contain"
+                      />
+                    ) : (
+                      <p className="grid aspect-video place-items-center bg-neutral-100 px-3 text-center text-sm">
+                        Preview unavailable. Reload to try again.
+                      </p>
+                    )}
+                    <div className="grid gap-2 p-3">
+                      <label className="grid gap-1 text-sm font-medium">
+                        Image description
+                        <input
+                          className={inputClass}
+                          maxLength={300}
+                          value={image.alt}
+                          onChange={(event) =>
+                            setImages(
+                              images.map((item, at) =>
+                                at === index ? { ...item, alt: event.target.value } : item,
+                              ),
+                            )
+                          }
+                        />
+                      </label>
+                      <div className="flex flex-wrap items-center gap-2 text-sm">
+                        <span className="mr-auto text-[var(--muted)]">
+                          {image.originalBytes
+                            ? Math.ceil(image.originalBytes / 1024) + " KB → "
+                            : ""}
+                          {Math.ceil(image.bytes / 1024)} KB
+                          {image.width && ` / ${image.width} x ${image.height}px`}
+                          {image.originalBytes > image.bytes &&
+                            ` / ${Math.round((1 - image.bytes / image.originalBytes) * 100)}% smaller`}
+                          {image.whiteBackground && " / JPEG with white background"}
+                        </span>
+                        <button
+                          className="grid size-11 place-items-center rounded-lg border"
+                          type="button"
+                          onClick={() => shiftImage(index, -1)}
+                          disabled={index === 0}
+                          aria-label={"Move image " + (index + 1) + " earlier"}
+                        >
+                          <ArrowUp size={16} />
+                        </button>
+                        <button
+                          className="grid size-11 place-items-center rounded-lg border"
+                          type="button"
+                          onClick={() => shiftImage(index, 1)}
+                          disabled={index === images.length - 1}
+                          aria-label={"Move image " + (index + 1) + " later"}
+                        >
+                          <ArrowDown size={16} />
+                        </button>
+                        <button
+                          className="grid size-11 place-items-center rounded-lg border"
+                          type="button"
+                          onClick={() => removeImage(index)}
+                          aria-label={"Remove image " + (index + 1)}
+                        >
+                          <X size={16} />
+                        </button>
+                      </div>
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            )}
+            {access.media && images.length < config.maxImages && (
+              <label className="mt-4 inline-flex min-h-11 cursor-pointer items-center gap-2 rounded-lg border px-4 font-semibold focus-within:outline-2">
+                <ImagePlus size={18} aria-hidden="true" /> Add images
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/avif"
+                  multiple
+                  className="sr-only"
+                  onChange={addImages}
+                />
+              </label>
+            )}
+          </fieldset>
+        )}
+        {access.write && (
+          <div className="editor-save-actions sticky bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-10 -mx-4 mt-6 grid gap-2 border-y border-[var(--line)] bg-white/95 px-4 py-3 shadow-sm backdrop-blur sm:mx-0 sm:rounded-xl sm:border lg:bottom-0">
+            {error && (
+              <p
+                ref={resultError}
+                tabIndex={-1}
+                role="alert"
+                className="rounded-lg bg-red-50 p-3 text-sm text-red-900"
+              >
+                {error}
+              </p>
+            )}
+            <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
+              <p role="status" className="text-sm font-medium text-[var(--muted)]">
+                {processing
+                  ? imageProgress || "Compressing images..."
+                  : saving
+                    ? "Saving…"
+                    : imageProgress ||
+                      (dirty
+                        ? "Unsaved changes"
+                        : published
+                          ? "Published on the website"
+                          : "Drafts stay private")}
+              </p>
+              <div className="flex flex-wrap gap-2">
+                {processing && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={() => imageAbort.current?.abort()}
+                  >
+                    Stop processing
+                  </Button>
+                )}
+                {!processing && retryCount > 0 && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    disabled={saving}
+                    onClick={() => processImages([...failedImages.current])}
+                  >
+                    Retry {retryCount} image(s)
+                  </Button>
+                )}
+                {(!published || config.siteKind) && (
+                  <Button
+                    variant="outline"
+                    type="submit"
+                    value="draft"
+                    disabled={saving || processing}
+                  >
+                    Save draft
+                  </Button>
+                )}
+                {access.publish && (
+                  <Button
+                    variant="yellow"
+                    type="submit"
+                    value="publish"
+                    disabled={saving || processing}
+                  >
+                    {published ? "Save changes" : "Publish"}
+                  </Button>
+                )}
+                {access.publish && published && (
+                  <Button
+                    variant="outline"
+                    type="submit"
+                    value="unpublish"
+                    formNoValidate
+                    disabled={saving || processing}
+                  >
+                    Unpublish
+                  </Button>
+                )}
+              </div>
             </div>
           </div>
-        </div>
+        )}
+      </fieldset>
+      {saved && (
+        <WorkspaceDialog
+          success
+          title={
+            saved.action === "draft"
+              ? "Draft saved"
+              : saved.action === "unpublish"
+                ? "Removed from website"
+                : config.label + " published"
+          }
+          onDismiss={continueEditing}
+        >
+          <p>Your changes have been saved to this workspace.</p>
+          <div className="workspace-dialog-actions">
+            <Button type="button" variant="outline" onClick={continueEditing}>
+              Continue editing
+            </Button>
+            <Button
+              type="button"
+              variant="yellow"
+              onClick={() => {
+                router.push("/admin/" + business);
+                router.refresh();
+              }}
+            >
+              Back to Overview
+            </Button>
+          </div>
+        </WorkspaceDialog>
       )}
     </form>
   );

@@ -17,14 +17,15 @@ export const writePayload = z.strictObject({
   images: z
     .array(
       z.strictObject({
-        previous: z.number().int().min(0).max(5).nullable(),
+        previous: z.number().int().min(0).max(19).nullable(),
         alt: z.string().trim().min(1).max(300),
       }),
     )
-    .max(6),
+    .max(20),
 });
 
 export function colomboInput(value) {
+  if (value === "infinity") return "";
   return value ? colombo.format(new Date(value)).replace(" ", "T") : "";
 }
 
@@ -39,6 +40,17 @@ function parseField(field, input, categories) {
     case "select":
       if (!value && field.defaultValue != null) return field.defaultValue;
       return Object.hasOwn(field.options, value) ? value : undefined;
+    case "contents": {
+      try {
+        const lines = z
+          .array(z.strictObject({ id: z.uuid(), quantity: z.number().int().min(1).max(999) }))
+          .max(50)
+          .parse(JSON.parse(value));
+        return new Set(lines.map((line) => line.id)).size === lines.length ? lines : undefined;
+      } catch {
+        return undefined;
+      }
+    }
     case "category":
       return categories.includes(value) ? value : undefined;
     case "target":
@@ -50,6 +62,7 @@ function parseField(field, input, categories) {
       return /^\d+$/.test(value) && number >= field.min && number <= field.max ? number : undefined;
     }
     case "datetime-local": {
+      if (field.name === "ends_at" && value === "infinity") return value;
       if (!localDate.test(value)) return undefined;
       const date = new Date(value + ":00+05:30");
       return Number.isFinite(date.valueOf()) && colomboInput(date) === value

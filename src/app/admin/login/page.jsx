@@ -1,8 +1,8 @@
-import "@/components/admin/studio.css";
-import { SitePhotograph } from "@/components/public/site-photograph";
+import { InstallAppButton } from "@/components/admin/admin-app";
+import { SectionIcon } from "@/components/admin/settings-row";
+import { ArrowLeft, ArrowUpRight, ChevronRight, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 
-import { Logo } from "@/components/brand/logo";
 import {
   adminPortals,
   portalForDestination,
@@ -26,62 +26,74 @@ export default async function AdminLoginPage({ searchParams }) {
     selected === "owner" ? "Owner" : adminPortals.find(({ code }) => code === selected)?.label;
 
   return (
-    <main id="main-content" className="admin-entry">
-      <section className="admin-entry-brand">
-        <Logo className="text-white [&_span]:text-white" />
-        <div>
-          <p className="admin-entry-kicker">Yellow Girl</p>
-          <h1>
-            Business
-            <br />
-            administration
-          </h1>
-        </div>
-        <Link href="/">Back to the Yellow Girl website</Link>
-      </section>
-      <section className="admin-entry-panel">
-        <div className="admin-entry-card">
-          <h2>{selected ? portalName + " sign-in" : "Choose your portal"}</h2>
-          {query?.error === "access_denied" && (
-            <p role="alert" className="mt-4 rounded-lg bg-red-50 p-3 text-sm text-red-900">
-              This account does not have active administrator access.
-            </p>
+    <main id="main-content" className="portal-entry">
+      <header className="portal-appbar">
+        <Link className="workspace-wordmark" href="/">
+          <span>Y</span>Yellow Girl
+        </Link>
+        <InstallAppButton />
+      </header>
+      <section className={"portal-surface" + (selected ? " portal-signin" : "")}>
+        <div className="portal-heading">
+          {selected && (
+            <form method="get" action="/admin/login">
+              <input type="hidden" name="next" value={next} />
+              <button className="settings-section-button" name="portal" value="choose">
+                <ArrowLeft size={17} />
+                Change portal
+              </button>
+            </form>
           )}
-          {selected ? (
-            <>
-              <form method="get" action="/admin/login">
-                <input type="hidden" name="next" value={next} />
-                <button name="portal" value="choose" className="admin-entry-back">
-                  Change portal
-                </button>
-              </form>
-              <LoginForm portal={selected} nextPath={next} />
-            </>
-          ) : (
-            <>
-              <p className="mt-2 text-[var(--muted)]">Select the business you manage.</p>
-              <form method="get" action="/admin/login">
-                <input type="hidden" name="next" value={next} />
-                <div className="admin-portal-buttons">
-                  {adminPortals.map(({ code, label }) => {
-                    return (
-                      <button key={code} name="portal" value={code} data-portal={code}>
-                        <span aria-hidden="true">
-                          <SitePhotograph business={code} variant="feature" />
-                        </span>
-                        {label}
-                      </button>
-                    );
-                  })}
-                </div>
-                <button name="portal" value="owner" className="admin-entry-back">
-                  Owner sign-in
-                </button>
-              </form>
-            </>
-          )}
+          <h1>{selected ? portalName + " sign-in" : "Choose your portal"}</h1>
+          <p>
+            {selected
+              ? "Sign in to your Yellow Girl workspace."
+              : "Select the business you manage."}
+          </p>
         </div>
+        {query?.error === "access_denied" && (
+          <p role="alert" className="rounded-xl bg-red-50 p-4">
+            This account does not have active administrator access.
+          </p>
+        )}
+        {selected ? (
+          <LoginForm portal={selected} nextPath={next} />
+        ) : (
+          <form method="get" action="/admin/login">
+            <input type="hidden" name="next" value={next} />
+            <div className="portal-choices">
+              {adminPortals.map(({ code, label }) => (
+                <button key={code} aria-label={label} name="portal" value={code} data-portal={code}>
+                  <SectionIcon name={code} />
+                  <span className="portal-choice-copy">
+                    <strong>{label}</strong>
+                    <small>
+                      {
+                        {
+                          villa: "Rooms & reservations",
+                          restaurant: "Menu & orders",
+                          cosmetics: "Products & collections",
+                        }[code]
+                      }
+                    </small>
+                  </span>
+                  <ChevronRight size={20} />
+                </button>
+              ))}
+            </div>
+            <button className="portal-owner" name="portal" value="owner">
+              <ShieldCheck size={20} />
+              Owner sign-in
+              <ChevronRight size={17} />
+            </button>
+          </form>
+        )}
       </section>
+      <footer>
+        <Link href="/">
+          Visit the Yellow Girl website <ArrowUpRight size={15} />
+        </Link>
+      </footer>
     </main>
   );
 }

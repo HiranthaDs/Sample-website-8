@@ -11,8 +11,6 @@ import {
 import { jpegDimensions, webpDimensions } from "./image-format";
 import { offerValueColumn, validateFields, writePayload } from "./validation";
 
-export const maxEditorBodyBytes = 6 * maxImageBytes + 130_000;
-
 class EditorProblem extends Error {
   constructor(message, status = 400) {
     super(message);
@@ -20,7 +18,8 @@ class EditorProblem extends Error {
   }
 }
 
-async function boundedForm(request) {
+async function boundedForm(request, config) {
+  const maxEditorBodyBytes = config.maxImages * maxImageBytes + 130_000;
   const type = request.headers.get("content-type");
   if (!type?.startsWith("multipart/form-data;"))
     throw new EditorProblem("Send a multipart form.", 415);
@@ -234,7 +233,7 @@ export async function saveEditorRecord(request, admin, business, config, access)
   const created = [];
   let writeInFlight = false;
   try {
-    const form = await boundedForm(request);
+    const form = await boundedForm(request, config);
     const raw = form.get("record");
     if (typeof raw !== "string" || raw.length > 65_000)
       throw new EditorProblem("The record is invalid.");
@@ -286,6 +285,27 @@ export async function saveEditorRecord(request, admin, business, config, access)
       );
       if (validated.error) throw new EditorProblem(validated.error);
       values = validated.values;
+      if (["bundles", "packages"].includes(config.siteKind)) {
+        const ids = (values.contents ?? []).map((line) => line.id);
+        // Existing text-only packages can still be maintained.
+        if (!ids.length && (!current || current.draft_content?.contents?.length || !values.terms))
+          throw new EditorProblem("Choose at least one included item or room.");
+        if (ids.length) {
+          const table = business.code === "villa" ? "villa_room_types" : "catalog_items";
+          let included = supabase
+            .from(table)
+            .select("id")
+            .eq("business_id", business.id)
+            .in("id", ids)
+            .neq("publication_status", "archived");
+          if (input.action === "publish") included = included.eq("publication_status", "published");
+          const { data, error } = await included;
+          if (error || data.length !== ids.length)
+            throw new EditorProblem(
+              "Check the included records. Every item must belong to this business and be published before the package goes live.",
+            );
+        }
+      }
       if (config.table === "offers") {
         await validateOfferTarget(supabase, business, values.target_type, values.target_id);
         offerTarget = { type: values.target_type, id: values.target_id };
@@ -345,11 +365,27 @@ export async function saveEditorRecord(request, admin, business, config, access)
       );
     if (error?.code === "42501")
       throw new EditorProblem("You no longer have permission to save this record.", 403);
-    if (error)
+    if (error?.code === "23514" && config.siteKind === "hero" && images.length > 1)
+      throw new EditorProblem(
+        "The database rejected this slideshow. Check the storefront media migration for three hero images, or save with one image. Your edits are still here.",
+        422,
+      );
+    if (error?.code === "23514")
+      throw new EditorProblem(
+        "The database rejected a record constraint. Check the media limits, prices and publication settings. Your edits are still here.",
+        422,
+      );
+    if (error) {
+      console.error("Editorial record save failed", {
+        table: config.table,
+        action: input.action,
+        code: error.code,
+      });
       throw new EditorProblem(
         "The record could not be saved. Reload to check its status before retrying.",
         502,
       );
+    }
     if (!data) {
       writeInFlight = false;
       throw new EditorProblem("This record changed. Reload the editor before saving again.", 409);

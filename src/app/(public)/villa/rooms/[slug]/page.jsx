@@ -1,3 +1,4 @@
+import { Recommendations } from "@/components/public/recommendations";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getPublishedRoom } from "@/lib/data/public";
@@ -103,6 +104,7 @@ export default async function VillaRoomPage({ params }) {
           </Link>
         </div>
       </div>
+      <Recommendations business="villa" item={room} />
     </article>
   );
 }

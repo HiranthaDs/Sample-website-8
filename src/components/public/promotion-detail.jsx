@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { getActiveOffers, getPublishedLocation } from "@/lib/data/public";
-import { getPublishedEditorial } from "@/features/editorial/public-data";
+import { getPublishedEditorial, publishedInclusions } from "@/features/editorial/public-data";
 import { formatCurrency, formatDate } from "@/lib/utils";
 import { businessThemes } from "./business-config";
 import { promotionNames, promotionValue } from "./promotion-card";
@@ -35,7 +35,10 @@ export async function PromotionDetail({ business, params }) {
   const { section, slug } = await params;
   const record = await lookup(business, section, slug);
   if (!record) notFound();
-  const location = await getPublishedLocation(business);
+  const [location, included] = await Promise.all([
+    getPublishedLocation(business),
+    publishedInclusions(business, record.contents),
+  ]);
   const base = "/" + business;
   const list = base + "/" + section + "#item-" + record.id;
   const theme = businessThemes[business];
@@ -43,7 +46,8 @@ export async function PromotionDetail({ business, params }) {
   const value = promotionValue(record);
   const facts = [
     record.event_at && ["When", formatDate(record.event_at, { timeStyle: "short" })],
-    record.ends_at && ["Ends", formatDate(record.ends_at, { timeStyle: "short" })],
+    record.ends_at &&
+      record.ends_at !== "infinity" && ["Ends", formatDate(record.ends_at, { timeStyle: "short" })],
     record.minimum_nights != null && [
       "Minimum stay",
       record.minimum_nights + (record.minimum_nights === 1 ? " night" : " nights"),
@@ -89,6 +93,21 @@ export async function PromotionDetail({ business, params }) {
             <section>
               <h2>About this {promotionNames[section].toLowerCase()}</h2>
               <p>{record.description}</p>
+            </section>
+          )}
+          {included.length > 0 && (
+            <section>
+              <h2>Included in this {promotionNames[section].toLowerCase()}</h2>
+              <ul>
+                {included.map((line) => (
+                  <li key={line.id}>
+                    {line.quantity} &times;{" "}
+                    <Link className="underline" href={theme.primary[1] + "/" + line.slug}>
+                      {line.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
             </section>
           )}
           {record.terms && (

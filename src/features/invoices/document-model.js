@@ -55,7 +55,7 @@ export function invoiceModel(invoice, business = "villa") {
     }).format(new Date(invoice.created_at)),
     reference: saved.reference || saved.lines[0]?.reference,
     seller: saved.seller || { name: saved.business_name },
-    customer: [saved.name, saved.phone, saved.email].filter(Boolean),
+    customer: [saved.name, saved.phone, saved.phone2, saved.email].filter(Boolean),
     fulfillment: isStay ? "Accommodation" : (saved.fulfillment || "Order").replaceAll("_", " "),
     deliveryAddress: saved.delivery_address,
     lines,
@@ -64,8 +64,13 @@ export function invoiceModel(invoice, business = "villa") {
     adjustment,
     total,
     notice:
-      invoice.document_type === "proforma"
-        ? "An estimate for your request. Final details and amount are subject to confirmation."
-        : "Issued for the agreed order amount. This invoice does not confirm payment.",
+      business === "cosmetics" && saved.payment_status
+        ? "Payment status: " +
+          { paid: "Fully paid", cod: "Cash on Delivery", pending: "Pending payment" }[
+            saved.payment_status
+          ]
+        : invoice.document_type === "proforma"
+          ? "An estimate for your request. Final details and amount are subject to confirmation."
+          : "Issued for the agreed order amount. This invoice does not confirm payment.",
   };
 }

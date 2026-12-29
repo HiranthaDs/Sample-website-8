@@ -1,0 +1,14 @@
+begin;
+insert into auth.users(id,email) values('c0000000-0000-4000-8000-000000000081','agent-owner@example.test');
+insert into public.business_memberships(user_id,business_id,role_id,status) select 'c0000000-0000-4000-8000-000000000081',b.id,r.id,'active' from public.businesses b,public.roles r where b.code='cosmetics' and r.code='business_admin';
+set local role authenticated;
+select set_config('request.jwt.claims','{"sub":"c0000000-0000-4000-8000-000000000081"}',true);
+insert into public.cosmetics_agents(business_id,name,slug,country,whatsapp,phone,publication_status) select id,'Test agent','fixture','Test country','+94771234567','+94771234567','published' from public.businesses where code='cosmetics';
+insert into public.cosmetics_agents(business_id,name,slug,country,whatsapp,phone) select id,'Draft agent','fixture-draft','Test country','+94771234567','+94771234567' from public.businesses where code='cosmetics';
+set local role anon;
+select set_config('request.jwt.claims','{"role":"anon"}',true);
+do $$ begin if (select count(*) from public.cosmetics_agents) <> 1 then raise exception 'Public agent boundary failed'; end if; end $$;
+set local role authenticated;
+select set_config('request.jwt.claims','{"sub":"c0000000-0000-4000-8000-000000000082"}',true);
+do $$ begin if (select count(*) from public.cosmetics_agents) <> 0 then raise exception 'Unscoped agent boundary failed'; end if; end $$;
+reset role;rollback;

@@ -1,5 +1,13 @@
 # Implementation plan
 
+## Shared Food Hut workspaces release
+
+Authorized CLI access was restored and the tested Food Hut workspace and Cosmetics migrations were applied to the linked project on 2026-12-29. Verify owner account creation, kitchen-only access, a cashier accepting an online order, mixed dish preparation, waiter pickup and a final receipt in the released application. The Cosmetics admin agent editor, category images and checkout also need authenticated browser acceptance before release.
+
+## 2026-12-27 implementation queue
+
+The hosted migration through `20261227113000_food_hut_kitchen.sql` completed on December 28. Verify Food Hut slideshow publishing, waiter first sign-in, a second order round, cooked and collected transitions, receipt reprint and daily reconciliation on the released application. Check a physical receipt on the cashier's printer.
+
 ## Active milestone: M3 — Restaurant order-request release gate
 
 Reception/offers extension is implemented locally; see `docs/RECEPTION.md`.
@@ -10,6 +18,9 @@ approval for the new migration before applying it.
 Food Hut/Cosmetics invoices additionally require
 `20261226052258_order_invoice_documents.sql`; see `docs/INVOICES.md` for the
 document workflow, sample PDFs and verification.
+
+The storefront media and package changes also require reviewed migration
+`20261226142647_storefront_media_limits.sql` before publishing three-image heroes or twenty-image galleries to the hosted project.
 
 1. Verify the new Restaurant order migration and restricted-role SQL tests against a disposable Supabase/Postgres database.
 2. Review the exact production target and apply the Restaurant and pending Villa migrations only with owner approval.

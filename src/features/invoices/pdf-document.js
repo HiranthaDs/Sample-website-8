@@ -27,7 +27,7 @@ export async function createInvoicePdf(model, fontData) {
     rule = rgb(0.86, 0.84, 0.81);
   const accent =
     model.business === "cosmetics"
-      ? rgb(0.45, 0.33, 0.42)
+      ? rgb(0.357, 0.141, 0.788)
       : model.business === "restaurant"
         ? rgb(0.48, 0.22, 0.16)
         : rgb(0.45, 0.32, 0.24);
@@ -241,7 +241,7 @@ export async function createInvoicePdf(model, fontData) {
   return doc.save();
 }
 
-export async function downloadInvoicePdf(model) {
+export async function downloadInvoicePdf(model, share = false) {
   const load = async (file) => {
     const response = await fetch(`/fonts/${file}`);
     if (!response.ok) throw new Error("Invoice fonts could not be loaded. Try again.");
@@ -249,13 +249,20 @@ export async function downloadInvoicePdf(model) {
   };
   const text = JSON.stringify(model);
   const [sans, serif, sinhala, tamil] = await Promise.all([
-    load("Invoice-Mulish.ttf"),
+    load(model.business === "cosmetics" ? "FixelText-Regular.ttf" : "Invoice-Mulish.ttf"),
     load("Invoice-Serif.ttf"),
     /[\u0d80-\u0dff]/.test(text) ? load("NotoSansSinhala.ttf") : null,
     /[\u0b80-\u0bff]/.test(text) ? load("NotoSansTamil.ttf") : null,
   ]);
   const bytes = await createInvoicePdf(model, { sans, serif, sinhala, tamil });
-  const url = URL.createObjectURL(new Blob([bytes], { type: "application/pdf" }));
+  const file = new File([bytes], model.number.replace(/[^A-Za-z0-9_-]/g, "-") + ".pdf", {
+    type: "application/pdf",
+  });
+  if (share && navigator.canShare?.({ files: [file] })) {
+    await navigator.share({ files: [file], title: model.number });
+    return;
+  }
+  const url = URL.createObjectURL(file);
   const link = document.createElement("a");
   link.href = url;
   link.download = `${model.number.replace(/[^A-Za-z0-9_-]/g, "-")}.pdf`;

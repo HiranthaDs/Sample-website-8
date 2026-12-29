@@ -17,3 +17,7 @@ Support controlled hero, feature, gallery, FAQ, policy, announcement, banner, co
 ## Revisions/publishing
 
 Draft, published, unpublished, and archived are editorial states. Optimistic revision numbers prevent silent overwrite. Publishing validates permissions, expected revision, relationships and media, atomically creates the public snapshot/history, requests a cache/deploy refresh, and tracks requested/deployed versions separately.
+
+## Bundle and package composition
+
+The bundle and package editors collect a title, description, package price, terms, photos, display order and included records with quantities. An inclusion may appear once and must belong to the same business. Each quantity is an integer from one to 999. Up to fifty different records can be included. Drafts can use draft items. Publishing validates every selected item or room against the published catalogue. Published detail pages link to the currently published inclusions. Older text-only packages retain their authored terms.

@@ -40,6 +40,9 @@ for (const file of process.argv.length > 3
   ? process.argv.slice(3)
   : [
       "tests/sql/reception-boundaries.sql",
+      "tests/sql/dining-service.sql",
+      "tests/sql/kitchen-role-boundaries.sql",
+      "tests/sql/dine-in-foundation.sql",
       "tests/sql/order-invoice-boundaries.sql",
       "tests/sql/editorial-boundaries.sql",
       "tests/sql/restaurant-order-boundaries.sql",

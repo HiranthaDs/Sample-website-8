@@ -18,12 +18,21 @@ export const createAdminSchema = z
       "super_admin",
       "business_admin",
       "operations_staff",
+      "restaurant_kitchen",
+      "restaurant_cashier",
+      "restaurant_waiter",
       "content_editor",
       "viewer",
     ]),
     businessCode: z.enum(["restaurant", "villa", "cosmetics"]).nullable(),
   })
   .superRefine((value, context) => {
+    if (value.roleCode.startsWith("restaurant_") && value.businessCode !== "restaurant")
+      context.addIssue({
+        code: "custom",
+        path: ["businessCode"],
+        message: "This role belongs to Food Hut.",
+      });
     if (value.roleCode === "super_admin" && value.businessCode !== null) {
       context.addIssue({
         code: "custom",

@@ -4,13 +4,14 @@ import { Eye, EyeOff, LoaderCircle, UserPlus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useMemo, useState } from "react";
 
+import { SaveFeedback } from "@/components/admin/workspace-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
-export function CreateAdminForm({ businesses, roles }) {
+export function CreateAdminForm({ businesses, roles, owner = true }) {
   const router = useRouter();
-  const [roleCode, setRoleCode] = useState("business_admin");
+  const [roleCode, setRoleCode] = useState(owner ? "business_admin" : "restaurant_waiter");
   const [showPassword, setShowPassword] = useState(false);
   const [pending, setPending] = useState(false);
   const [message, setMessage] = useState(null);
@@ -20,7 +21,8 @@ export function CreateAdminForm({ businesses, roles }) {
     event.preventDefault();
     setPending(true);
     setMessage(null);
-    const form = new FormData(event.currentTarget);
+    const element = event.currentTarget;
+    const form = new FormData(element);
     const response = await fetch("/api/admin/users", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -38,8 +40,8 @@ export function CreateAdminForm({ businesses, roles }) {
       setPending(false);
       return;
     }
-    event.currentTarget.reset();
-    setRoleCode("business_admin");
+    element.reset();
+    setRoleCode(owner ? "business_admin" : "restaurant_waiter");
     setMessage({ type: "success", text: body.message });
     setPending(false);
     router.refresh();
@@ -51,9 +53,7 @@ export function CreateAdminForm({ businesses, roles }) {
       className="grid gap-5 rounded-3xl border border-black/8 bg-white p-6 sm:p-8"
     >
       <div>
-        <h2 className="font-display text-2xl font-black tracking-[-0.04em]">
-          Add an administrator
-        </h2>
+        <h2 className="font-display text-2xl font-black tracking-[-0.04em]">Account details</h2>
         <p className="mt-2 text-sm text-[var(--muted)]">
           The person must change their temporary password after signing in.
         </p>
@@ -71,6 +71,20 @@ export function CreateAdminForm({ businesses, roles }) {
       <div className="grid gap-5 sm:grid-cols-2">
         <div className="grid gap-2">
           <Label htmlFor="roleCode">Role</Label>
+          <p>
+            {
+              {
+                super_admin: "All businesses and account access",
+                business_admin: "Manage one business",
+                operations_staff: "Business operations",
+                restaurant_cashier: "Food Hut orders and billing",
+                restaurant_kitchen: "Kitchen dishes only",
+                restaurant_waiter: "Assigned tables and receipts",
+                content_editor: "Website and catalogue",
+                viewer: "Read only",
+              }[roleCode]
+            }
+          </p>
           <select
             id="roleCode"
             name="roleCode"
@@ -78,7 +92,7 @@ export function CreateAdminForm({ businesses, roles }) {
             onChange={(event) => setRoleCode(event.target.value)}
             className="min-h-12 rounded-xl border border-[var(--line)] bg-white px-4 font-semibold focus:ring-2 focus:ring-[var(--focus)]"
           >
-            <option value="super_admin">Super administrator — all businesses</option>
+            {owner && <option value="super_admin">Super administrator — all businesses</option>}
             {roles
               .filter((role) => role.code !== "super_admin")
               .map((role) => (
@@ -133,14 +147,11 @@ export function CreateAdminForm({ businesses, roles }) {
           email where possible.
         </p>
       </div>
-      {message && (
-        <p
-          role="status"
-          className={`rounded-xl p-4 text-sm font-semibold ${message.type === "success" ? "bg-emerald-50 text-emerald-800" : "bg-red-50 text-red-800"}`}
-        >
-          {message.text}
-        </p>
-      )}
+      <SaveFeedback
+        message={message}
+        title="Administrator added"
+        onDismiss={() => setMessage(null)}
+      />
       <Button type="submit" disabled={pending} className="sm:justify-self-start">
         {pending ? (
           <LoaderCircle className="size-4 animate-spin" />

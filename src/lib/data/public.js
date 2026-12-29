@@ -26,63 +26,75 @@ export const getBusiness = cache(async (code) => {
 export const getPublishedCategories = cache(async (code) => {
   const business = await getBusiness(code);
   if (!business) return [];
-  const { data } = await createPublicClient()
-    .from("catalog_categories")
-    .select("id, slug, name, description, display_order")
-    .eq("business_id", business.id)
-    .eq("publication_status", "published")
-    .order("display_order")
-    .order("name")
-    .limit(50);
-  return data ?? [];
-});
-
-export const getPublishedCatalog = cache(async (code, itemType, homepage = false) => {
-  const business = await getBusiness(code);
-  if (!business) return { business: null, items: [], categories: [] };
-
-  const supabase = createPublicClient();
-  const [{ data: items }, categories] = await Promise.all([
-    withEditorialColumns(
-      "id, category_id, slug, name, brand, short_description, regular_price, promotional_price, currency, availability_status, availability_note, is_featured, display_order",
-      (columns) => {
-        let query = supabase
-          .from("catalog_items")
-          .select(columns)
-          .eq("business_id", business.id)
-          .eq("item_type", itemType)
-          .eq("publication_status", "published");
-        if (homepage) query = query.order("is_featured", { ascending: false });
-        return query
-          .order("display_order")
-          .order("name")
-          .limit(homepage ? 3 : 100);
-      },
-    ),
-    homepage ? [] : getPublishedCategories(code),
-  ]);
-
-  if (code === "restaurant" && items?.length) {
-    const { data: variants } = await supabase
-      .from("catalog_variants")
-      .select(
-        "id, item_id, name, regular_price, promotional_price, availability_status, stock_tracking_enabled, stock_quantity",
-      )
-      .in(
-        "item_id",
-        items.map((item) => item.id),
-      )
+  const query = (columns) =>
+    createPublicClient()
+      .from("catalog_categories")
+      .select(columns)
+      .eq("business_id", business.id)
+      .eq("publication_status", "published")
       .order("display_order")
-      .limit(250);
-    const byItem = Map.groupBy(variants ?? [], (variant) => variant.item_id);
-    return {
-      business,
-      items: items.map((item) => ({ ...item, variants: byItem.get(item.id) ?? [] })),
-      categories,
-    };
-  }
-  return { business, items: items ?? [], categories };
+      .order("name")
+      .limit(50);
+  let result = await query(
+    code === "cosmetics"
+      ? "id, slug, name, description, display_order, editorial_images"
+      : "id, slug, name, description, display_order",
+  );
+  if (code === "cosmetics" && ["42703", "PGRST204"].includes(result.error?.code))
+    result = await query("id, slug, name, description, display_order");
+  return result.data ?? [];
 });
+
+export const getPublishedCatalog = cache(
+  async (code, itemType, homepage = false, excludeId = null) => {
+    const business = await getBusiness(code);
+    if (!business) return { business: null, items: [], categories: [] };
+
+    const supabase = createPublicClient();
+    const [{ data: items }, categories] = await Promise.all([
+      withEditorialColumns(
+        "id, category_id, slug, name, brand, short_description, regular_price, promotional_price, currency, availability_status, availability_note, is_featured, display_order",
+        (columns) => {
+          let query = supabase
+            .from("catalog_items")
+            .select(columns)
+            .eq("business_id", business.id)
+            .eq("item_type", itemType)
+            .eq("publication_status", "published");
+          if (excludeId) query = query.neq("id", excludeId).eq("availability_status", "available");
+          if (homepage || excludeId) query = query.order("is_featured", { ascending: false });
+          return query
+            .order("display_order")
+            .order("name")
+            .order("id")
+            .limit(excludeId ? 10 : homepage ? (code === "cosmetics" ? 8 : 3) : 100);
+        },
+      ),
+      homepage || excludeId ? [] : getPublishedCategories(code),
+    ]);
+
+    if (["restaurant", "cosmetics"].includes(code) && items?.length) {
+      const { data: variants } = await supabase
+        .from("catalog_variants")
+        .select(
+          "id, item_id, name, regular_price, promotional_price, availability_status, stock_tracking_enabled, stock_quantity",
+        )
+        .in(
+          "item_id",
+          items.map((item) => item.id),
+        )
+        .order("display_order")
+        .limit(250);
+      const byItem = Map.groupBy(variants ?? [], (variant) => variant.item_id);
+      return {
+        business,
+        items: items.map((item) => ({ ...item, variants: byItem.get(item.id) ?? [] })),
+        categories,
+      };
+    }
+    return { business, items: items ?? [], categories };
+  },
+);
 
 export const getCatalogItem = cache(async (code, itemType, slug) => {
   const business = await getBusiness(code);
@@ -116,7 +128,7 @@ export const getCatalogItem = cache(async (code, itemType, slug) => {
   return { business, item, variants: variants ?? [] };
 });
 
-export const getPublishedRooms = cache(async (homepage = false) => {
+export const getPublishedRooms = cache(async (homepage = false, excludeId = null) => {
   const business = await getBusiness("villa");
   if (!business) return { business: null, rooms: [] };
 
@@ -129,11 +141,13 @@ export const getPublishedRooms = cache(async (homepage = false) => {
         .select(columns)
         .eq("business_id", business.id)
         .eq("publication_status", "published");
-      if (homepage) query = query.order("is_featured", { ascending: false });
+      if (excludeId) query = query.neq("id", excludeId);
+      if (homepage || excludeId) query = query.order("is_featured", { ascending: false });
       return query
         .order("display_order")
         .order("name")
-        .limit(homepage ? 3 : 50);
+        .order("id")
+        .limit(excludeId ? 10 : homepage ? 3 : 50);
     },
   );
 

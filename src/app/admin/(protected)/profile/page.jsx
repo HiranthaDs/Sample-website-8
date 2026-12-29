@@ -1,5 +1,7 @@
 import { KeyRound, ShieldCheck } from "lucide-react";
 
+import { InstallAppButton } from "@/components/admin/admin-app";
+import { LogoutButton } from "@/components/admin/logout-button";
 import { Badge } from "@/components/ui/badge";
 import { safeAdminDestination } from "@/lib/auth/admin-destination";
 import { requireAdmin } from "@/lib/auth/require-admin";
@@ -58,6 +60,11 @@ export default async function ProfilePage({ searchParams }) {
           isRequired={mustChangePassword}
           nextPath={safeAdminDestination(query?.next)}
         />
+      </section>
+      <section className="settings-account-actions">
+        <h2 className="settings-group-title">Workspace app</h2>
+        <InstallAppButton />
+        <LogoutButton />
       </section>
     </div>
   );

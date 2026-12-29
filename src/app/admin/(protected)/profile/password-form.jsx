@@ -4,6 +4,7 @@ import { Eye, EyeOff, LoaderCircle, Save } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 
+import { SaveFeedback } from "@/components/admin/workspace-dialog";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -47,7 +48,8 @@ export function PasswordForm({ isRequired, nextPath }) {
     event.preventDefault();
     setPending(true);
     setMessage(null);
-    const form = new FormData(event.currentTarget);
+    const element = event.currentTarget;
+    const form = new FormData(element);
     const response = await fetch("/api/admin/profile/password", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -72,7 +74,7 @@ export function PasswordForm({ isRequired, nextPath }) {
 
     const supabase = createClient();
     await supabase.auth.refreshSession();
-    event.currentTarget.reset();
+    element.reset();
     setPending(false);
 
     if (isRequired) {
@@ -100,16 +102,7 @@ export function PasswordForm({ isRequired, nextPath }) {
       <p className="text-xs text-[var(--muted)]">
         Use 12–72 characters with uppercase, lowercase, a number, and a symbol.
       </p>
-      {message && (
-        <p
-          role="status"
-          className={`rounded-xl p-4 text-sm font-semibold ${
-            message.type === "success" ? "bg-emerald-50 text-emerald-800" : "bg-red-50 text-red-800"
-          }`}
-        >
-          {message.text}
-        </p>
-      )}
+      <SaveFeedback message={message} title="Password updated" onDismiss={() => setMessage(null)} />
       <Button type="submit" variant="yellow" disabled={pending} className="sm:justify-self-start">
         {pending ? <LoaderCircle className="size-4 animate-spin" /> : <Save className="size-4" />}
         {pending ? "Saving…" : "Save new password"}
