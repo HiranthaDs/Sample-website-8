@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { WorkspaceDialog } from "@/components/admin/workspace-dialog";
 import { ItemCardContent } from "@/components/admin/item-card-content";
 import { BundleContents } from "./bundle-contents";
+import { removeDish } from "./update-price";
 import { QuickPrice } from "./quick-price";
 import { Button } from "@/components/ui/button";
 import { compressImage } from "./compress-image";
@@ -202,11 +203,11 @@ function CountrySelect({ props, value }) {
   );
 }
 
-function EditorField({ field, value, categories, disabled, targets }) {
+function EditorField({ field, value, categories, disabled, targets, categoryProps }) {
   const props = {
     id: "entry-" + field.name,
     name: field.name,
-    defaultValue: value,
+    defaultValue: value ?? field.defaultValue,
     required: field.required,
     disabled,
     className: inputClass,
@@ -245,7 +246,8 @@ function EditorField({ field, value, categories, disabled, targets }) {
       break;
     case "category":
       control = (
-        <select {...props}>
+        <select {...props} {...categoryProps}>
+          {categoryProps && <option value="create">Add new category</option>}
           <option value="">Uncategorized</option>
           {categories.map((category) => (
             <option key={category.id} value={category.id}>
@@ -319,6 +321,8 @@ export function EditorForm({
   offerTargets,
 }) {
   const [categories, setCategories] = useState(initialCategories);
+  const [expanded, setExpanded] = useState(false);
+  const [categoryId, setCategoryId] = useState(initialValues.category_id ?? "");
   const [newCategory, setNewCategory] = useState(null);
   const [images, setImages] = useState(() =>
     initialImages.map((image, index) => ({ ...image, previous: index, key: String(index) })),
@@ -538,15 +542,6 @@ export function EditorForm({
       }}
       className="mt-6"
     >
-      {business === "cosmetics" && section === "products" && access.write && (
-        <button
-          type="button"
-          className="settings-section-button"
-          onClick={() => setNewCategory(crypto.randomUUID())}
-        >
-          Add new category
-        </button>
-      )}
       {newCategory && (
         <WorkspaceDialog title="Add category" onDismiss={() => setNewCategory(null)}>
           <EditorForm
@@ -561,6 +556,8 @@ export function EditorForm({
             imagesAvailable={imagesAvailable}
             onSaved={(category) => {
               setCategories([...categories, category]);
+              setCategoryId(category.id);
+              setDirty(true);
               setNewCategory(null);
             }}
           />
@@ -616,9 +613,22 @@ export function EditorForm({
             disabled={saving || !access.write}
           >
             <legend>
-              {group === "Product information" && section === "menu" ? "Dish information" : group}
+              {group === "Product information" ? (
+                <button
+                  type="button"
+                  aria-expanded={expanded}
+                  className="settings-section-button"
+                  onClick={() => setExpanded(!expanded)}
+                >
+                  {section === "menu" ? "Dish information" : group} {expanded ? "−" : "+"}
+                </button>
+              ) : (
+                group
+              )}
             </legend>
-            <div>
+            <div
+              style={group === "Product information" && !expanded ? { display: "none" } : undefined}
+            >
               {fields.map((field) => (
                 <div
                   key={field.name}
@@ -640,6 +650,18 @@ export function EditorForm({
                     key={field.name}
                     field={field}
                     value={initialValues[field.name]}
+                    categoryProps={
+                      section === "products" && access.write
+                        ? {
+                            value: categoryId,
+                            defaultValue: undefined,
+                            onChange: (e) =>
+                              e.target.value === "create"
+                                ? setNewCategory(crypto.randomUUID())
+                                : setCategoryId(e.target.value),
+                          }
+                        : undefined
+                    }
                     categories={categories}
                     targets={offerTargets}
                     disabled={
@@ -840,6 +862,40 @@ export function EditorForm({
           </div>
         )}
       </fieldset>
+      {record &&
+        ["rooms", "products", "menu"].includes(section) &&
+        access.write &&
+        (!published || access.publish) && (
+          <button
+            type="button"
+            disabled={saving}
+            className="settings-section-button"
+            onClick={async () => {
+              if (
+                !confirm(
+                  "Delete " + initialValues.name + " from this catalogue? History will be kept.",
+                )
+              )
+                return;
+              setSaving(true);
+              try {
+                const result = await removeDish(record.id, record.revision, business);
+                if (result.error) setError(result.error);
+                else {
+                  setDirty(false);
+                  router.replace(baseHref);
+                  router.refresh();
+                }
+              } catch {
+                setError("Refresh to confirm deletion.");
+              } finally {
+                setSaving(false);
+              }
+            }}
+          >
+            Delete {initialValues.name}
+          </button>
+        )}
       {saved && (
         <WorkspaceDialog
           success

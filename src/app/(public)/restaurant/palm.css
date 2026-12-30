@@ -1,0 +1,141 @@
+.frond-transition {
+  position: fixed;
+  inset: 0;
+  overflow: clip;
+  z-index: 200;
+  visibility: hidden;
+  pointer-events: none;
+  contain: strict;
+}
+.frond-transition[data-phase] {
+  visibility: visible;
+  pointer-events: auto;
+}
+.frond-canopy,
+.frond-ground {
+  position: absolute;
+  inset: 0;
+}
+.frond-canopy {
+  clip-path: inset(-12% 0 0);
+}
+.frond-ground {
+  background:
+    linear-gradient(#13292180, #12291e82),
+    url("/images/food-hut/coconut-canopy.webp") center / cover no-repeat,
+    #203c28;
+}
+.frond-branches {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.frond-transition[data-phase] .frond-ground {
+  animation: canopy-fill 1220ms cubic-bezier(0.49, 0.06, 0.34, 0.98) both;
+}
+.frond-transition[data-phase="leaving"] .frond-canopy {
+  animation: canopy-release 850ms cubic-bezier(0.5, 0.02, 0.35, 1) both;
+}
+@keyframes canopy-fill {
+  from {
+    clip-path: inset(0 0 100%);
+  }
+  to {
+    clip-path: inset(0);
+  }
+}
+@keyframes canopy-release {
+  to {
+    transform: translate3d(0, 113%, 0);
+  }
+}
+.business-site.theme-restaurant {
+  --business-paper: #f7f3e5;
+  --business-ink: #263127;
+  --business-edge: #d9cfb6;
+  --business-dark: #1c382b;
+  --action-bg: #213f30;
+  background: #f7f3e5;
+}
+.business-site.theme-restaurant .food-header {
+  background: #f9f6eb;
+  color: #20362a;
+  border-bottom: 1px solid #b7a477;
+}
+.theme-restaurant .food-header .business-navigation a[aria-current="page"] {
+  text-decoration-color: #986637;
+}
+.theme-restaurant .food-masthead {
+  isolation: isolate;
+}
+.theme-restaurant .food-masthead::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  background: url("/images/food-hut/coconut-frond.webp") right 1vw top 0.7rem /
+    clamp(15rem, 36vw, 38rem) auto no-repeat;
+  opacity: 0.8;
+}
+.theme-restaurant .food-masthead .fg-hero-content {
+  position: relative;
+  z-index: 2;
+}
+.business-site.theme-restaurant .food-hero-copy .food-welcome {
+  display: flex;
+  align-items: center;
+  gap: 0.8rem;
+  font-family: "Nirmala UI", "Iskoola Pota", sans-serif;
+  font-size: clamp(1.2rem, 2.4vw, 1.9rem);
+  font-weight: 500;
+  line-height: 1.6;
+  color: #ffefc9;
+  margin: 0;
+}
+.food-welcome::before,
+.food-welcome::after {
+  content: "";
+  width: 1.7rem;
+  height: 5px;
+  border-block: 1px solid #d7bc80;
+}
+.theme-restaurant .food-introduction {
+  position: relative;
+  isolation: isolate;
+  border-top: 3px double #ab9568;
+}
+.theme-restaurant .food-introduction::after {
+  content: "";
+  position: absolute;
+  pointer-events: none;
+  right: 0;
+  top: 0;
+  width: min(40%, 24rem);
+  aspect-ratio: 2;
+  background: url("/images/food-hut/coconut-frond.webp") center/contain no-repeat;
+  opacity: 0.12;
+  transform: scaleX(-1);
+  z-index: -1;
+}
+.theme-restaurant .food-menu section > h2 {
+  padding-bottom: 0.65em;
+  border-bottom: 3px double #beac82;
+}
+.theme-restaurant .yg-footer {
+  border-top: 5px double #af955d;
+  background: #203c2e;
+  color: #fbf4df;
+}
+@media (max-width: 650px) {
+  .theme-restaurant .food-masthead::after {
+    background-position: right 0.5rem top 0.5rem;
+    background-size: min(48vw, 15rem);
+  }
+}
+@media (prefers-reduced-motion: reduce), print {
+  .frond-transition {
+    display: none !important;
+  }
+}

@@ -4,28 +4,35 @@ import { revalidatePath } from "next/cache";
 import { requireBusinessAccess } from "@/lib/auth/require-admin";
 import { editorialPermissions } from "./admin-data";
 import { getEditorConfig } from "./config";
-export async function removeDish(id, revision) {
+export async function removeDish(id, revision, business = "restaurant") {
+  const sections = { restaurant: "menu", villa: "rooms", cosmetics: "products" };
+  if (!Object.hasOwn(sections, business)) return { error: "Invalid business" };
   if (!z.uuid().safeParse(id).success || !Number.isSafeInteger(revision))
     return { error: "Invalid item." };
-  const a = await requireBusinessAccess("restaurant");
+  const a = await requireBusinessAccess(business);
   const access = await editorialPermissions(
     a,
     a.business.id,
-    getEditorConfig("restaurant", "menu"),
+    getEditorConfig(business, sections[business]),
   );
   if (!access.write) return { error: "Menu editing access required." };
   let query = a.supabase
-    .from("catalog_items")
+    .from(getEditorConfig(business, sections[business]).table)
     .update({ publication_status: "archived", updated_by: a.userId, revision: revision + 1 })
     .eq("business_id", a.business.id)
-    .eq("item_type", "restaurant_item")
+    .neq("publication_status", "archived")
     .eq("id", id)
     .eq("revision", revision);
+  if (business !== "villa")
+    query = query.eq(
+      "item_type",
+      business === "restaurant" ? "restaurant_item" : "cosmetics_product",
+    );
   if (!access.publish) query = query.neq("publication_status", "published");
   const { data, error } = await query.select("id").maybeSingle();
   if (error || !data)
     return { error: "The item could not be removed. Refresh and check permissions." };
-  revalidatePath("/restaurant", "layout");
+  revalidatePath("/" + business, "layout");
   return { ok: true };
 }
 

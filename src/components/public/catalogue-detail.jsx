@@ -1,3 +1,4 @@
+import { ExpandCopy } from "./expand-copy";
 import { RecentlyViewed } from "@/features/cosmetics/recently-viewed";
 import { getPublishedCatalog } from "@/lib/data/public";
 import { Recommendations } from "@/components/public/recommendations";
@@ -43,7 +44,7 @@ export async function CatalogueDetail({ business, item, variants, query = {} }) 
         <header className="item-name">
           {item.brand && <p className="entry-label">{item.brand}</p>}
           <h1>{item.name}</h1>
-          {item.short_description && <p>{item.short_description}</p>}
+          {item.short_description && <ExpandCopy text={item.short_description} limit={20} />}
         </header>
         <DetailGallery images={photos} name={item.name} />
         <div className="item-buy">
@@ -73,7 +74,7 @@ export async function CatalogueDetail({ business, item, variants, query = {} }) 
           {item.description && item.description !== item.short_description && (
             <section>
               <h2>{food ? "About this dish" : "About this product"}</h2>
-              <p>{item.description}</p>
+              <ExpandCopy text={item.description} limit={60} />
             </section>
           )}
           {details.map((k) => (

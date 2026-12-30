@@ -19,3 +19,7 @@ Back up schema plus authorized operational/content data and separately inventory
 ## Required environment
 
 Public: Supabase URL/publishable key, application base URL. Server-only: Supabase secret key, optional Turnstile secret, Cloudflare deployment credentials only in CI, and database/pooler credentials only for migration/backup tooling. `.env.example` uses placeholders only.
+
+## Worker build and release
+
+Use Node 22 and npm ci. Build with `npm run cloudflare:check` and test with `npm run cloudflare:preview`. Wrangler uses the generated dist/server/wrangler.json and dist/client assets. Configure the NEXT_PUBLIC_* entries from .env.example as build variables for the intended origin. Supply SUPABASE_SECRET_KEY, ADMIN_DELETE_PIN and configured TURNSTILE_SECRET_KEY as private Worker runtime secrets. Keep local values in ignored .env.local. Apply 20261229180000_workspace_removal.sql before enabling this version. Check login, scoped catalogues, orders and PIN confirmation on a preview using a disposable project. Use the production approval gate in scripts/deploy.mjs after owner authorization.

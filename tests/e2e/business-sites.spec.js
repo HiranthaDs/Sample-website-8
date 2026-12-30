@@ -43,7 +43,8 @@ test("business pages use their own navigation and Cosmetics theme, and fit mobil
     await expect(page).toHaveURL(new RegExp(path + "$"));
     await expect(page.getByRole("heading", { name: title, exact: true })).toBeVisible();
   }
-  expect(colors.restaurant).toBe(colors.villa);
+  expect(colors.restaurant).toBe("rgb(247, 243, 229)");
+  expect(colors.restaurant).not.toBe(colors.villa);
   expect(colors.cosmetics).toBe("rgb(255, 255, 255)");
   expect(colors.cosmetics).not.toBe(colors.villa);
 });
@@ -245,6 +246,7 @@ test("Food Hut confirms an added dish and carries its image into the basket", as
   const toast = page.getByRole("status").filter({ hasText: "Added to your order" });
   await expect(toast).toBeVisible();
   await toast.getByRole("link", { name: "View basket" }).click();
+  await page.waitForURL("**/restaurant/cart");
   await expect(page.locator(".order-cart-line")).toHaveCount(1);
   await expect(page.locator(".order-line-image")).toBeVisible();
   if (hasImage) await expect(page.locator(".order-line-image img")).toBeVisible();

@@ -28,6 +28,7 @@ export default async function Page({ searchParams }) {
         "id,order_number,source,origin_order,receipt_number,status,revision,waiter_name,restaurant_tables(number),dining_order_rounds(id,round_number,submitted_at,status,dining_order_items(id,preparation,name_snapshot,quantity,unit_price))",
       )
       .eq("business_id", business.id)
+      .is("removed_from_list_by", null)
       .in("source", ["dine_in", "online"].includes(channel) ? [channel] : ["dine_in", "online"])
       .eq("status", ["closed", "void"].includes(query?.view) ? query.view : "open")
       .order("opened_at"),
@@ -50,6 +51,7 @@ export default async function Page({ searchParams }) {
         "id,status,receipt_number,revision,waiter_name,restaurant_tables(number),dining_order_rounds(id,status,dining_order_items(id,name_snapshot,quantity,unit_price))",
       )
       .eq("business_id", business.id)
+      .is("removed_from_list_by", null)
       .eq("status", ["closed", "void"].includes(query?.view) ? query.view : "open")
       .order("opened_at");
   }

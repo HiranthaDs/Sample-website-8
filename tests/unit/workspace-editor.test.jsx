@@ -48,9 +48,9 @@ it("shows saved categories in one dropdown and confirms a successful save before
     }),
   );
   const select = screen.getByRole("combobox", { name: "Category" });
-  expect(within(select).getAllByRole("option")).toHaveLength(3);
+  expect(within(select).getAllByRole("option")).toHaveLength(4);
   fireEvent.change(select, { target: { value: "second" } });
-  expect(screen.getByRole("button", { name: "Add new category" })).toBeVisible();
+  expect(within(select).getByRole("option", { name: "Add new category" })).toBeDefined();
   fireEvent.submit(select.closest("form"));
   const popup = await screen.findByRole("dialog", { name: "Draft saved" });
   const body = JSON.parse(fetch.mock.calls[0][1].body.get("record"));

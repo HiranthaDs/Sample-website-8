@@ -1922,3 +1922,232 @@
     transition: none;
   }
 }
+
+.business-site.theme-cosmetics,
+.site-menu-panel.theme-cosmetics,
+.cosmetics-shop-menu {
+  --business-display: Raleway, Arial, sans-serif;
+  --business-weight: 500;
+  --business-accent: #704b2e;
+  --beauty-tint: #f6f1e8;
+  font-family: Mulish, sans-serif;
+  color: #272925;
+}
+.business-site.theme-cosmetics :is(h1, h2, h3),
+.theme-cosmetics .beauty-front .beauty-editorial h1 {
+  font-family: Raleway, sans-serif;
+  font-weight: 500;
+  letter-spacing: -0.042em;
+  line-height: 1.07;
+  text-transform: none;
+  text-wrap: balance;
+}
+.theme-cosmetics .cosmetics-search,
+.theme-cosmetics .catalogue-search > div {
+  background: #f6f5f0;
+  border: 1px solid #deddd4;
+  border-radius: 16px;
+  padding: 4px;
+  transition:
+    box-shadow 0.22s,
+    background 0.22s;
+}
+.theme-cosmetics .cosmetics-search:focus-within,
+.theme-cosmetics .catalogue-search:focus-within > div {
+  background: white;
+  box-shadow: 0 0 0 3px #cab27d66;
+}
+.theme-cosmetics .cosmetics-search button,
+.theme-cosmetics .catalogue-search button {
+  border-radius: 12px;
+  min-height: 44px;
+  background: #29372e;
+  color: white;
+}
+.theme-cosmetics .beauty-reasons {
+  background: #243c34;
+  color: #faf7ea;
+}
+.theme-cosmetics .beauty-reasons :is(h2, h3, p, a, span) {
+  color: inherit;
+}
+.theme-cosmetics .beauty-reasons-intro > a {
+  background: transparent;
+  border-bottom: 1px solid currentColor;
+  border-radius: 0;
+  padding-inline: 0;
+}
+.theme-cosmetics .beauty-reason-list > div {
+  background: none;
+  border: 0;
+  border-top: 1px solid #ffffff50;
+  border-radius: 0;
+  display: block;
+  padding: 1.4rem 0;
+}
+.theme-cosmetics .beauty-reason-list span {
+  display: none;
+}
+.theme-cosmetics .beauty-reason-list h3 {
+  font-size: clamp(1.45rem, 2vw, 2rem);
+  margin-bottom: 0.5rem;
+}
+.film-strip {
+  padding-block: clamp(3rem, 7vw, 7rem);
+  background: #f6f2ea;
+}
+.film-strip h2 {
+  font-size: clamp(2rem, 4vw, 4rem);
+}
+.shelf-buttons {
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-block: 12px;
+}
+.shelf-buttons button {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid #aea999;
+  width: 44px;
+  height: 44px;
+}
+.shelf-track {
+  position: relative;
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: clamp(15rem, 24%, 22rem);
+  overflow-x: auto;
+  gap: 1rem;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: thin;
+  padding-bottom: 12px;
+}
+.shelf-track > * {
+  scroll-snap-align: start;
+  min-width: 0;
+}
+.beauty-agents .shelf-track {
+  grid-auto-columns: clamp(16rem, 34%, 28rem);
+}
+.beauty-agents .shelf-track article {
+  background: #f5f3ec;
+  padding: 1.6rem;
+  display: grid;
+  align-content: start;
+  gap: 1rem;
+  border-top: 2px solid #8c7756;
+}
+.film-card > div {
+  aspect-ratio: 9/16;
+  position: relative;
+  background: #26362b;
+  overflow: hidden;
+  border-radius: 14px;
+}
+.film-card :is(iframe, img, div > button) {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.film-card svg:not(a svg) {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  color: white;
+  background: #151d18ad;
+  padding: 16px;
+  border-radius: 50%;
+  width: 56px;
+  height: 56px;
+}
+.film-card > a,
+.film-card > button {
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.88rem;
+}
+.film-card > button {
+  float: right;
+}
+@media (max-width: 680px) {
+  .shelf-track,
+  .beauty-agents .shelf-track {
+    grid-auto-columns: 77%;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .film-card img,
+  .entry-image img {
+    transition: transform 0.55s cubic-bezier(0.2, 0.65, 0.3, 1);
+  }
+  .film-card:hover img,
+  .entry-card:hover img {
+    transform: scale(1.035);
+  }
+  @supports (animation-timeline: view()) {
+    .beauty-reasons-inner,
+    .film-strip h2,
+    .beauty-agents h2 {
+      animation: arrive linear both;
+      animation-timeline: view();
+      animation-range: entry 0% entry 80%;
+    }
+    @keyframes arrive {
+      from {
+        opacity: 0.65;
+        transform: translateY(22px);
+      }
+      to {
+        opacity: 1;
+        transform: none;
+      }
+    }
+  }
+}
+
+.theme-cosmetics .beauty-front .beauty-editorial h1 {
+  font-weight: 500;
+  letter-spacing: -0.045em;
+  line-height: 1.03;
+  text-transform: none;
+}
+
+.transfer-accounts {
+  grid-column: 1/-1;
+  background: #f8f6f0;
+  color: #252822;
+  border: 1px solid #dcd9ce;
+  padding: 1rem;
+  border-radius: 12px;
+  min-width: 0;
+  text-align: left;
+}
+.transfer-accounts h3 {
+  font:
+    600 1rem/1.3 Mulish,
+    sans-serif;
+  margin-bottom: 0.45rem;
+}
+.transfer-accounts dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.3rem 0.8rem;
+  border-top: 1px solid #d9d7cf;
+  padding: 0.65rem 0;
+  margin-top: 0.5rem;
+}
+.transfer-accounts small {
+  display: block;
+  font-size: 0.86em;
+}
+.transfer-accounts dd {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  user-select: all;
+}

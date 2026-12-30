@@ -1,5 +1,6 @@
 "use client";
 
+import { DeleteEntry } from "@/components/admin/delete-entry";
 import Link from "next/link";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
@@ -25,7 +26,7 @@ function safeMapUrl(value) {
   }
 }
 
-export function RestaurantOrderBoard({ orders, canManage }) {
+export function RestaurantOrderBoard({ orders, canManage, canDelete }) {
   const router = useRouter();
   const [busy, setBusy] = useState("");
   const [error, setError] = useState("");
@@ -132,6 +133,14 @@ export function RestaurantOrderBoard({ orders, canManage }) {
                   </a>
                 )}
               </div>
+              {canDelete && (
+                <DeleteEntry
+                  code="restaurant"
+                  table="orders"
+                  label={order.reference}
+                  id={order.id}
+                />
+              )}
               {canManage && nextStatuses[order.status]?.length > 0 && (
                 <div className="mt-4 flex flex-wrap gap-2 border-t border-[var(--line)] pt-4">
                   {nextStatuses[order.status].map((status) => (

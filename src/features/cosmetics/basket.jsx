@@ -1,4 +1,5 @@
 "use client";
+import { BankAccounts } from "./bank-accounts";
 import Link from "next/link";
 import Script from "next/script";
 import { minorUnits, money } from "@/features/invoices/document-model";
@@ -54,6 +55,7 @@ export function AddCosmeticsItem({ itemId, variantId = "" }) {
 }
 export function CosmeticsBasket({ items, siteKey, directItem = null }) {
   const cartLines = useCosmeticsCart();
+  const [payment, setPayment] = useState("bank_transfer");
   const [directQuantity, setDirectQuantity] = useState(1);
   const lines = directItem ? [{ ...directItem, quantity: directQuantity }] : cartLines;
   const [busy, setBusy] = useState(false),
@@ -102,7 +104,7 @@ export function CosmeticsBasket({ items, siteKey, directItem = null }) {
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error);
-      setSaved(result);
+      setSaved({ ...result, payment: values.payment_method });
       if (!directItem) clearCosmeticsCart();
       if (result.whatsappUrl) window.location.assign(result.whatsappUrl);
     } catch (e) {
@@ -117,6 +119,7 @@ export function CosmeticsBasket({ items, siteKey, directItem = null }) {
         <span className="checkout-eyebrow">Yellow Girl Cosmetics</span>
         <h1>Order saved</h1>
         <p>Your reference is {saved.reference}.</p>
+        {saved.payment === "bank_transfer" && <BankAccounts />}
         {saved.whatsappUrl ? (
           <a className="business-action" href={saved.whatsappUrl}>
             Open WhatsApp with order details
@@ -281,11 +284,16 @@ export function CosmeticsBasket({ items, siteKey, directItem = null }) {
               </label>
               <label>
                 Payment option
-                <select name="payment_method">
+                <select
+                  name="payment_method"
+                  value={payment}
+                  onChange={(e) => setPayment(e.target.value)}
+                >
                   <option value="bank_transfer">Bank transfer</option>
                   <option value="cod">Cash on Delivery</option>
                 </select>
               </label>
+              {payment === "bank_transfer" && <BankAccounts />}
               <label className="cosmetics-consent">
                 <input type="checkbox" required /> I agree to be contacted about this order.
               </label>

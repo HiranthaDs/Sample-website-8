@@ -17,7 +17,7 @@ export async function OrderInvoicePage({ businessCode, query }) {
       .from("orders")
       .select(
         businessCode === "cosmetics"
-          ? "id, reference, customer_name_snapshot, final_agreed_total, status, payment_status, secondary_phone"
+          ? "id, reference, customer_name_snapshot, final_agreed_total, status, payment_status, payment_method, secondary_phone"
           : "id, reference, customer_name_snapshot, final_agreed_total, status",
       )
       .eq("business_id", admin.business.id)
@@ -41,6 +41,7 @@ export async function OrderInvoicePage({ businessCode, query }) {
       snapshot: {
         ...invoice.data.snapshot,
         payment_status: order.data.payment_status,
+        payment_method: order.data.payment_method,
         phone2: order.data.secondary_phone,
       },
     };

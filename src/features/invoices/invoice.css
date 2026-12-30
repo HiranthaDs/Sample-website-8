@@ -410,3 +410,141 @@
 .yg-invoice.invoice-cosmetics {
   font-family: "CosmeticsInvoice", Arial, sans-serif;
 }
+
+.transfer-accounts {
+  grid-column: 1/-1;
+  background: #f8f6f0;
+  color: #252822;
+  border: 1px solid #dcd9ce;
+  padding: 1rem;
+  border-radius: 12px;
+  min-width: 0;
+  text-align: left;
+}
+.transfer-accounts h3 {
+  font:
+    600 1rem/1.3 Mulish,
+    sans-serif;
+  margin-bottom: 0.45rem;
+}
+.transfer-accounts dl > div {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.3rem 0.8rem;
+  border-top: 1px solid #d9d7cf;
+  padding: 0.65rem 0;
+  margin-top: 0.5rem;
+}
+.transfer-accounts small {
+  display: block;
+  font-size: 0.86em;
+}
+.transfer-accounts dd {
+  font-variant-numeric: tabular-nums;
+  font-weight: 600;
+  user-select: all;
+}
+
+@media print {
+  body:has(.yg-invoice) *:has(.yg-invoice) > :not(.yg-invoice):not(:has(.yg-invoice)) {
+    display: none !important;
+  }
+  body:has(.yg-invoice)
+    :is(.settings-shell, .settings-body, main, .business-frame):has(.yg-invoice) {
+    display: block !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    overflow: visible !important;
+  }
+  body .yg-invoice {
+    position: static;
+    width: 100%;
+    max-width: none;
+    padding: 0;
+    color: #191919;
+    font:
+      10pt/1.42 InvoiceSans,
+      InvoiceSinhala,
+      InvoiceTamil,
+      Arial,
+      sans-serif;
+  }
+  .yg-invoice .yg-invoice-header {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6mm;
+    align-items: start;
+    border-bottom: 2px solid #282c26;
+    padding-bottom: 5mm;
+    break-inside: avoid;
+  }
+  .yg-invoice .yg-invoice-heading {
+    text-align: right;
+  }
+  .yg-invoice .yg-invoice-parties {
+    grid-template-columns: 1fr 1fr;
+    gap: 6mm;
+    margin: 6mm 0;
+    break-inside: avoid;
+  }
+  .yg-invoice :is(.yg-invoice-parties, .yg-invoice-header) > * {
+    overflow-wrap: anywhere;
+    min-width: 0;
+  }
+  .yg-invoice .yg-invoice-items {
+    width: 100%;
+    table-layout: fixed;
+    border-collapse: collapse;
+    font-variant-numeric: tabular-nums;
+  }
+  .yg-invoice .yg-invoice-items :is(th, td) {
+    text-align: right;
+    padding: 3mm 1mm;
+    border-bottom: 1px solid #ccc;
+    font-size: 9pt;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+  }
+  .yg-invoice .yg-invoice-items :is(th, td):first-child {
+    text-align: left;
+  }
+  .yg-invoice .yg-invoice-items th {
+    background: #eeeae2;
+    color: #222;
+    letter-spacing: 0.04em;
+  }
+  .yg-invoice .yg-invoice-settlement {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    gap: 6mm;
+    padding-block: 5mm;
+    font-variant-numeric: tabular-nums;
+  }
+  .yg-invoice .transfer-accounts {
+    padding: 2mm;
+    font-size: 8pt;
+    border-radius: 0;
+  }
+  .yg-invoice .transfer-accounts dl > div {
+    padding: 1mm 0;
+    margin-top: 1mm;
+  }
+  .yg-invoice .yg-invoice-items col.yg-col-description {
+    width: 44%;
+  }
+  .yg-invoice .yg-invoice-items col.yg-col-qty {
+    width: 9%;
+  }
+  .yg-invoice .yg-invoice-items col.yg-col-rate {
+    width: 22%;
+  }
+  .yg-invoice .yg-invoice-items col.yg-col-amount {
+    width: 25%;
+  }
+  .yg-invoice .yg-invoice-footer {
+    border-top: 1px solid #888;
+    padding-top: 3mm;
+  }
+}

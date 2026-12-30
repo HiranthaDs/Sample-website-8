@@ -1,4 +1,5 @@
-import { Flower2, MessageCircle } from "lucide-react";
+import Image from "next/image";
+import { MessageCircle } from "lucide-react";
 import { CosmeticsCartLink } from "@/features/cosmetics/basket";
 import Link from "next/link";
 import "./catalogue.css";
@@ -16,8 +17,13 @@ function Wordmark({ base, theme }) {
       className="business-wordmark"
       aria-label={"Yellow Girl " + theme.name + " home"}
     >
-      <span>Yellow Girl</span>
-      <strong>{theme.name}</strong>
+      <Image
+        className="portal-mark"
+        src={"/brands" + base + ".webp"}
+        width={90}
+        height={44}
+        alt=""
+      />
     </Link>
   );
 }
@@ -81,10 +87,13 @@ async function CosmeticsHeader({ base, theme }) {
           categoryLinks={categoryLinks}
         />
         <Link className="cosmetics-logo" href={base} aria-label="Yellow Girl Cosmetics home">
-          <Flower2 size={30} strokeWidth={1.6} aria-hidden="true" />
-          <span>
-            Yellow Girl<small>Cosmetics</small>
-          </span>
+          <Image
+            className="portal-mark"
+            src={"/brands" + "/cosmetics" + ".webp"}
+            width={90}
+            height={44}
+            alt=""
+          />
         </Link>
         <nav className="cosmetics-nav" aria-label="Browse Cosmetics">
           <ShopMenu categoryLinks={categoryLinks} />

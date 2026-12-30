@@ -4,10 +4,44 @@ import { AddToCart } from "@/features/restaurant/add-to-cart";
 import { EditorialImage, isPublicImage } from "./editorial-image";
 import { ItemPrice } from "./item-price";
 
+function FoodDishCard({ item, href, image }) {
+  const available = item.availability_status === "available";
+  return (
+    <article id={"item-" + item.slug} className="menu-item-card">
+      {image && (
+        <Link href={href} className="dish-thumbnail" tabIndex={-1} aria-hidden="true">
+          <EditorialImage image={image} />
+        </Link>
+      )}
+      <div className="dish-details">
+        <h3>
+          <Link href={href} aria-label={`View ${item.name}`}>
+            {item.name}
+          </Link>
+        </h3>
+        {item.short_description && <p>{item.short_description}</p>}
+        {!available && item.availability_status && <span>{item.availability_status}</span>}
+        <ItemPrice
+          regular={item.regular_price}
+          promotional={item.promotional_price}
+          currency={item.currency}
+        />
+        <div className="dish-actions">
+          {available && !item.variants?.length ? (
+            <AddToCart itemId={item.id} label="Add to basket" />
+          ) : (
+            <Link href={href}>{available ? "Choose options" : "View details"}</Link>
+          )}
+        </div>
+      </div>
+    </article>
+  );
+}
+
 export function CatalogCard({ item, href, tone, category }) {
   const image = item.editorial_images?.find(isPublicImage);
   const villa = tone === "villa";
-  const food = tone === "restaurant";
+  if (tone === "restaurant") return <FoodDishCard item={item} href={href} image={image} />;
   const facts = villa
     ? [
         item.max_guests && `Up to ${item.max_guests} ${item.max_guests === 1 ? "guest" : "guests"}`,
@@ -20,10 +54,6 @@ export function CatalogCard({ item, href, tone, category }) {
       {image ? (
         <div className="entry-image">
           <EditorialImage image={image} />
-        </div>
-      ) : food ? (
-        <div className="entry-image">
-          <span className="entry-image-fallback">Yellow Girl Food Hut</span>
         </div>
       ) : tone === "cosmetics" ? (
         <div className="cosmetics-photo-placeholder" aria-hidden="true">
@@ -51,30 +81,13 @@ export function CatalogCard({ item, href, tone, category }) {
             nightly={villa}
           />
           <span className="entry-open">
-            {villa ? "Explore room" : food ? "View dish" : "View product"}
+            {villa ? "Explore room" : "View product"}
             <ArrowUpRight size={16} aria-hidden="true" />
           </span>
         </div>
       </div>
     </>
   );
-  if (food) {
-    const available = item.availability_status === "available";
-    return (
-      <article id={"item-" + item.slug} className="menu-item-card">
-        <Link href={href} className="entry-card entry-restaurant" aria-label={`View ${item.name}`}>
-          {content}
-        </Link>
-        <div className="menu-item-actions">
-          {available && !item.variants?.length ? (
-            <AddToCart itemId={item.id} label="Add to basket" />
-          ) : (
-            <Link href={href}>{available ? "Choose options" : "View details"}</Link>
-          )}
-        </div>
-      </article>
-    );
-  }
   return (
     <Link
       href={href}

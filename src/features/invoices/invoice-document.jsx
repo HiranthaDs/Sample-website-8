@@ -1,3 +1,4 @@
+import { BankAccounts } from "@/features/cosmetics/bank-accounts";
 import { invoiceModel, money } from "./document-model";
 import "./invoice.css";
 
@@ -96,6 +97,7 @@ export function BrandedInvoice({ invoice, business }) {
         <div className="yg-invoice-notice">
           <h2>{model.isEstimate ? "About this estimate" : "For your records"}</h2>
           <p>{model.notice}</p>
+          {model.transfer && <BankAccounts />}
         </div>
         <dl className="yg-invoice-totals">
           <div>

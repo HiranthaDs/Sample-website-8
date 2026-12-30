@@ -16,7 +16,10 @@ export function ItemCardContent({ item }) {
       <span className="studio-item-copy">
         <strong>{item.name}</strong>
         {item.price != null && <span>{formatCurrency(item.price)}</span>}
-        <small>{item.publication_status}</small>
+        <small>
+          {item.publication_status}
+          {item.display_order != null && " · Display order " + item.display_order}
+        </small>
       </span>
     </>
   );

@@ -34,8 +34,12 @@ if not exists(select from public.dining_sessions where id=visit and customer_id 
 visit:=gen_random_uuid();
 perform public.dining_command('round',visit,gen_random_uuid(),0,'2',null,lines);
 key:=gen_random_uuid();
-perform public.dining_command('void',visit,key,2);
-perform public.dining_command('void',visit,key,2);
+begin perform public.dining_command('void',visit,key,2);raise exception 'Direct void allowed';exception when insufficient_privilege then null;end;
+begin perform public.confirm_dining_void(auth.uid(),visit,key,2);raise exception 'Direct confirmation allowed';exception when insufficient_privilege then null;end;
+set local role service_role;
+perform public.confirm_dining_void('a0000000-0000-4000-8000-000000000091',visit,key,2);
+perform public.confirm_dining_void('a0000000-0000-4000-8000-000000000091',visit,key,2);
+set local role authenticated;
 if not exists(select from public.dining_sessions where id=visit and status='void' and receipt_number is null) or exists(select from public.dining_order_rounds where session_id=visit and status<>'cancelled') then raise exception 'Voiding did not cancel outstanding tickets'; end if;
 visit:=gen_random_uuid();
 perform public.dining_command('round',visit,gen_random_uuid(),0,'3',null,lines||lines);

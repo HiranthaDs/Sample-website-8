@@ -13,12 +13,17 @@ if (target === "production" && process.env.CONFIRM_PRODUCTION_DEPLOY !== "yellow
   process.exit(1);
 }
 
-const args = ["@vinext/cloudflare", "deploy"];
-if (target === "preview") args.push("--env", "preview");
-
-const result = spawnSync(process.platform === "win32" ? "npx.cmd" : "npx", args, {
-  stdio: "inherit",
-  env: process.env,
-});
-
-process.exit(result.status ?? 1);
+const run = (args) =>
+  spawnSync("npm", args, { stdio: "inherit", shell: process.platform === "win32" }).status ?? 1;
+const status = run(["run", "build:vinext"]);
+if (status) process.exit(status);
+process.exit(
+  run([
+    "exec",
+    "--",
+    "wrangler",
+    ...(target === "preview" ? ["versions", "upload"] : ["deploy"]),
+    "--config",
+    "dist/server/wrangler.json",
+  ]),
+);

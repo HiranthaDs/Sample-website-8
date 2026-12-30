@@ -1,4 +1,5 @@
 "use client";
+import { SwipeShelf } from "@/components/public/swipe-shelf";
 
 import { useRef, useState } from "react";
 import { Globe2 } from "lucide-react";
@@ -46,7 +47,7 @@ export function AgentDirectory({ agents }) {
           </div>
         </details>
       </div>
-      <div className="beauty-agent-list">
+      <SwipeShelf key={country} label="country agents" count={visible.length}>
         {visible.map((agent) => (
           <article key={agent.id}>
             <p className="beauty-agent-country">
@@ -67,7 +68,7 @@ export function AgentDirectory({ agents }) {
             </div>
           </article>
         ))}
-      </div>
+      </SwipeShelf>
     </>
   );
 }

@@ -44,6 +44,10 @@ export function invoiceModel(invoice, business = "villa") {
   return {
     number: invoice.number,
     business,
+    transfer:
+      business === "cosmetics" &&
+      saved.payment_method === "bank_transfer" &&
+      saved.payment_status !== "paid",
     businessLabel: { restaurant: "Food Hut", cosmetics: "Cosmetics", villa: "Villa" }[business],
     title: invoice.document_type === "proforma" ? "Pro forma invoice" : "Invoice",
     isEstimate: invoice.document_type === "proforma",

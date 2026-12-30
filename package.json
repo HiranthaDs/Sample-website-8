@@ -12,6 +12,8 @@
     "dev:vinext": "vite dev",
     "build": "next build",
     "build:vinext": "vite build",
+    "cloudflare:check": "npm run build:vinext && wrangler deploy --dry-run --config dist/server/wrangler.json --outdir .wrangler/validation",
+    "cloudflare:preview": "wrangler dev --config dist/server/wrangler.json",
     "preview": "next start",
     "lint": "eslint . --max-warnings=0",
     "format": "prettier --write .",

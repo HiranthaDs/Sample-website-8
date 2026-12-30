@@ -1,5 +1,5 @@
 import { InstallAppButton } from "@/components/admin/admin-app";
-import { SectionIcon } from "@/components/admin/settings-row";
+import Image from "next/image";
 import { ArrowLeft, ArrowUpRight, ChevronRight, ShieldCheck } from "lucide-react";
 import Link from "next/link";
 
@@ -44,6 +44,15 @@ export default async function AdminLoginPage({ searchParams }) {
               </button>
             </form>
           )}
+          {selected && selected !== "owner" && (
+            <Image
+              src={"/brands/" + selected + ".webp"}
+              width={76}
+              height={60}
+              style={{ objectFit: "contain" }}
+              alt=""
+            />
+          )}
           <h1>{selected ? portalName + " sign-in" : "Choose your portal"}</h1>
           <p>
             {selected
@@ -64,7 +73,13 @@ export default async function AdminLoginPage({ searchParams }) {
             <div className="portal-choices">
               {adminPortals.map(({ code, label }) => (
                 <button key={code} aria-label={label} name="portal" value={code} data-portal={code}>
-                  <SectionIcon name={code} />
+                  <Image
+                    src={"/brands/" + code + ".webp"}
+                    width={48}
+                    height={44}
+                    style={{ objectFit: "contain" }}
+                    alt=""
+                  />
                   <span className="portal-choice-copy">
                     <strong>{label}</strong>
                     <small>

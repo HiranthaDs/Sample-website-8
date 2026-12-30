@@ -1,4 +1,5 @@
 "use client";
+import { DeleteEntry } from "@/components/admin/delete-entry";
 import { useState, useEffect, useRef } from "react";
 import { useRouter } from "next/navigation";
 import { WorkspaceDialog } from "@/components/admin/workspace-dialog";
@@ -13,6 +14,7 @@ export function DiningDesk({ visits, dishes, manager, userId, view = "open", sea
   const opener = useRef(null);
   const heading = useRef(null);
   const [filter, setFilter] = useState(searchTerm);
+  const [pin, setPin] = useState("");
   const [review, setReview] = useState(false);
   const router = useRouter();
   const [selected, setSelected] = useState("");
@@ -97,7 +99,7 @@ export function DiningDesk({ visits, dishes, manager, userId, view = "open", sea
     setPending(true);
     setMessage("");
     try {
-      const result = await submitDining(payload);
+      const result = await submitDining(payload, payload.action === "void" ? pin : undefined);
       if (result.error) {
         setMessage(result.error);
         if (!result.error.startsWith("Could not confirm")) remember(null);
@@ -292,12 +294,27 @@ export function DiningDesk({ visits, dishes, manager, userId, view = "open", sea
                           <ReceiptText />
                           Close and print
                         </button>
-                        <button className="void-action" onClick={() => setMode("void")}>
+                        <button
+                          className="void-action"
+                          onClick={() => {
+                            setPin("");
+                            setMode("void");
+                          }}
+                        >
                           <Trash2 />
                           Delete order
                         </button>
                       </div>
                     )}
+                    {manager && active && ["closed", "void"].includes(active.status) && (
+                      <DeleteEntry
+                        code="restaurant"
+                        table="dining_sessions"
+                        label={reference}
+                        id={active.id}
+                        onDone={() => setSelected("")}
+                      />
+                    )}{" "}
                     {active?.status === "closed" && (
                       <Link
                         className="service-reprint"
@@ -343,7 +360,16 @@ export function DiningDesk({ visits, dishes, manager, userId, view = "open", sea
                 )}
                 {mode === "close" && <p>Close this table and issue its final receipt?</p>}
                 {mode === "void" && (
-                  <p>Delete the order for {reference}? Its history will be retained.</p>
+                  <label>
+                    Deletion PIN for {reference}
+                    <input
+                      type="password"
+                      inputMode="numeric"
+                      maxLength={4}
+                      value={pin}
+                      onChange={(e) => setPin(e.target.value)}
+                    />
+                  </label>
                 )}
                 {entry && !review && (
                   <DishPicker

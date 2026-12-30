@@ -1,10 +1,11 @@
+import { Films } from "@/features/cosmetics/films";
 import { CosmeticsAgents } from "@/features/cosmetics/agents";
 import { ArrowRight, ArrowUpRight, Globe2 } from "lucide-react";
 import { Suspense } from "react";
 import { LoadingSurface } from "@/components/ui/loading-surface";
 import Link from "next/link";
 import {
-  cosmeticsOfferPhoto,
+  catalogOfferPhoto,
   getPublishedEditorial,
   publishedInclusions,
 } from "@/features/editorial/public-data";
@@ -161,7 +162,9 @@ function FoodHome({ hero, items }) {
                 ]}
               />
               <div className="food-hero-copy">
-                <p className="business-kicker">Yellow Girl Food Hut</p>
+                <p className="food-welcome" lang="si">
+                  ආයුබෝවන්
+                </p>
                 <h1>{hero?.title || "Come hungry."}</h1>
                 <p>{hero?.description || "Find your next favorite from the menu."}</p>
                 <Link href="/restaurant/menu" className="food-hero-action">
@@ -217,7 +220,7 @@ async function BeautyHome({ heroes, offers, bundles, items }) {
   const offer = offers[0];
   const [included, targetPhoto] = await Promise.all([
     publishedInclusions("cosmetics", bundle?.contents),
-    cosmeticsOfferPhoto(offer),
+    offer?.editorial_images?.find(isPublicImage) ?? catalogOfferPhoto(offer),
   ]);
   const bundlePhoto = included.flatMap((line) => line.editorial_images ?? []).find(isPublicImage);
   const tiles = [
@@ -365,6 +368,7 @@ async function BeautyHome({ heroes, offers, bundles, items }) {
           ))}
         </nav>
       )}
+      <Films />
       <CosmeticsAgents />
     </>
   );
@@ -430,7 +434,7 @@ async function BusinessHomeContent({ business }) {
             <h2>Current offers</h2>
             <Link href={"/" + business + "/offers"}>View all offers</Link>
           </div>
-          <div className="business-card-grid">
+          <div className={business === "restaurant" ? "food-specials" : "business-card-grid"}>
             {offers.map((offer) => (
               <PromotionCard key={offer.id} record={offer} section="offers" business={business} />
             ))}

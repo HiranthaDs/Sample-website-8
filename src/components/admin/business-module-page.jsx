@@ -1,3 +1,4 @@
+import { DeleteEntry } from "@/components/admin/delete-entry";
 import { ChevronLeft, Database, ExternalLink } from "lucide-react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -32,6 +33,7 @@ async function loadModuleRows(supabase, business, section) {
         "id, reference, customer_name_snapshot, status, estimated_total, currency, created_at",
       )
       .eq("business_id", business.id)
+      .is("removed_from_list_by", null)
       .order("created_at", { ascending: false })
       .limit(50);
     return (result.data ?? []).map((row) => ({
@@ -67,6 +69,7 @@ async function loadModuleRows(supabase, business, section) {
       .from("customers")
       .select("id, full_name, normalized_phone, email, status, last_inquiry_at")
       .eq("business_id", business.id)
+      .is("removed_from_list_by", null)
       .order("last_inquiry_at", { ascending: false })
       .limit(50);
     return (result.data ?? []).map((row) => ({
@@ -88,6 +91,9 @@ export async function BusinessModulePage({ businessCode, section, query = {}, em
 
   const { supabase, business, isSuperAdmin, memberships } =
     await requireBusinessAccess(businessCode);
+  const canDelete =
+    isSuperAdmin ||
+    memberships.some((m) => m.business_id === business.id && m.roles?.code === "business_admin");
   const canManageBookings =
     isSuperAdmin ||
     memberships.some(
@@ -106,6 +112,7 @@ export async function BusinessModulePage({ businessCode, section, query = {}, em
             "id, reference, status, customer_name_snapshot, customer_phone_snapshot, fulfillment_type, requested_for, special_instructions, delivery_address, delivery_maps_url, estimated_total, created_at",
           )
           .eq("business_id", business.id)
+          .is("removed_from_list_by", null)
           .eq("order_type", "restaurant")
           .in(
             "status",
@@ -127,6 +134,7 @@ export async function BusinessModulePage({ businessCode, section, query = {}, em
         "id, reference, status, customer_name_snapshot, customer_phone_snapshot, fulfillment_type, requested_for, special_instructions, estimated_total, created_at",
       )
       .eq("business_id", business.id)
+      .is("removed_from_list_by", null)
       .eq("order_type", "restaurant")
       .in(
         "status",
@@ -156,6 +164,7 @@ export async function BusinessModulePage({ businessCode, section, query = {}, em
       .from("dining_sessions")
       .select("origin_order,order_number")
       .eq("business_id", business.id)
+      .is("removed_from_list_by", null)
       .in(
         "origin_order",
         restaurantOrders.data.map((o) => o.id),
@@ -299,6 +308,7 @@ export async function BusinessModulePage({ businessCode, section, query = {}, em
             ...order,
             items: (restaurantOrderItems?.data ?? []).filter((item) => item.order_id === order.id),
           }))}
+          canDelete={canDelete}
           canManage={canManageOrders}
         />
       )}
@@ -323,6 +333,14 @@ export async function BusinessModulePage({ businessCode, section, query = {}, em
                     <h3 className="truncate font-bold">{row.title}</h3>
                     <p className="mt-1 truncate text-sm text-[var(--muted)]">{row.description}</p>
                   </div>
+                  {canDelete && ["orders", "customers"].includes(section) && (
+                    <DeleteEntry
+                      code={businessCode}
+                      table={section}
+                      label={row.title}
+                      id={row.id}
+                    />
+                  )}
                   {row.date && <p className="text-sm text-[var(--muted)]">{row.date}</p>}
                   {row.value && <p className="font-bold">{row.value}</p>}
                   {section === "orders" && (

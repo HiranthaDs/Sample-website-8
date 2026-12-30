@@ -106,7 +106,7 @@ export async function BusinessSectionPage({ business, section }) {
         {content?.description && <p className="section-prose">{content.description}</p>}
         {listing &&
           (records.length ? (
-            <div className="business-card-grid">
+            <div className={business === "restaurant" ? "food-specials" : "business-card-grid"}>
               {records.map((record) => (
                 <PromotionCard
                   key={record.id}

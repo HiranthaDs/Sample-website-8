@@ -9,98 +9,6 @@
   letter-spacing: -0.045em;
   margin-bottom: 1.4rem;
 }
-.theme-restaurant .food-menu ul {
-  gap: 1rem;
-  list-style: none;
-  padding: 0;
-  margin: 0;
-}
-.theme-restaurant .food-menu ul:has(> li:only-child) {
-  grid-template-columns: minmax(0, 1fr);
-  max-width: 60rem;
-}
-.theme-restaurant .menu-item-card {
-  display: flex;
-  flex-direction: column;
-  min-width: 0;
-  border: 1px solid #dedbd4;
-  background: #fff;
-  transition:
-    transform 0.2s ease,
-    box-shadow 0.2s ease;
-}
-.theme-restaurant .menu-item-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 16px 38px rgb(41 35 29 / 9%);
-}
-.theme-restaurant .menu-item-card .entry-restaurant {
-  display: grid;
-  grid-template-columns: minmax(8rem, 34%) minmax(0, 1fr);
-  align-items: stretch;
-  gap: 0;
-  padding: 0;
-  min-height: 13rem;
-  flex: 1;
-  text-decoration: none;
-}
-.theme-restaurant .menu-item-card .entry-image {
-  display: grid;
-  place-items: center;
-  min-height: 100%;
-  background: #eadcb3;
-  overflow: hidden;
-}
-.theme-restaurant .menu-item-card .entry-image img {
-  width: 100%;
-  height: 100%;
-  aspect-ratio: auto;
-  object-fit: cover;
-}
-.theme-restaurant .menu-item-card .entry-image-fallback {
-  padding: 1rem;
-  text-align: center;
-  font:
-    400 1.6rem/1.05 "YG Instrument",
-    Georgia,
-    serif;
-}
-.theme-restaurant .menu-item-card .entry-copy {
-  padding: 1.2rem 1.35rem;
-  gap: 0.55rem;
-  min-width: 0;
-}
-.theme-restaurant .menu-item-card .entry-copy h3 {
-  font:
-    400 clamp(1.5rem, 2vw, 2.15rem)/1.05 "YG Instrument",
-    Georgia,
-    serif;
-  letter-spacing: -0.025em;
-}
-.theme-restaurant .menu-item-card .entry-summary {
-  font-size: 0.87rem;
-  line-height: 1.5;
-}
-.theme-restaurant .menu-item-card .entry-bottom {
-  align-items: center;
-  gap: 0.5rem;
-  padding-top: 0.5rem;
-}
-.theme-restaurant .menu-item-card .entry-open {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.15rem;
-  text-decoration: none;
-  font-size: 0.79rem;
-}
-.theme-restaurant .menu-item-actions {
-  border-top: 1px solid #e8e5df;
-  padding: 0.65rem 1rem;
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  min-height: 3.65rem;
-}
-.theme-restaurant .menu-item-actions a,
 .theme-restaurant .order-add-button,
 .theme-restaurant .order-suggestions button {
   display: inline-flex;
@@ -116,20 +24,9 @@
   text-transform: uppercase;
   letter-spacing: 0.045em;
 }
-.theme-restaurant .menu-item-actions :is(a, button):hover,
 .theme-restaurant .order-add-button:hover {
   background: #eadcb3;
   color: #29231d;
-}
-.theme-restaurant .food-featured-items .menu-item-card {
-  width: 100%;
-}
-.theme-restaurant .food-featured-items .entry-restaurant {
-  grid-template-columns: 1fr;
-  min-height: 0;
-}
-.theme-restaurant .food-featured-items .entry-image {
-  aspect-ratio: 4/3;
 }
 .theme-restaurant .restaurant-cart-link {
   display: inline-flex;
@@ -418,24 +315,39 @@
 }
 .theme-restaurant .order-suggestions > div {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 15.5rem), 1fr));
   gap: 0.65rem;
 }
 .theme-restaurant .order-suggestions article {
   display: grid;
-  align-content: space-between;
-  gap: 0.5rem;
-  padding: 1rem;
-  background: #f1efe9;
+  grid-template-columns: 4.25rem minmax(0, 1fr);
+  align-content: start;
+  gap: 0.3rem 0.75rem;
+  padding: 0.85rem;
+  border: 1px solid #dfdbc9;
+  border-radius: 10px;
+  background: #fffdf7;
   min-width: 0;
+  overflow-wrap: anywhere;
 }
 .theme-restaurant .order-suggestion-image {
+  grid-row: span 3;
+  align-self: start;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 6px;
   display: grid;
   place-items: center;
-  aspect-ratio: 4 / 3;
-  overflow: hidden;
-  background: #e8e5db;
-  color: #777066;
+  background: #e6ecdc;
+}
+.theme-restaurant .order-suggestion-image img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.theme-restaurant .order-suggestions article button {
+  justify-self: start;
+  border-radius: 6px;
 }
 .cart-added-toast {
   position: fixed;
@@ -521,23 +433,8 @@
   .theme-restaurant .food-header .business-mobile-menu {
     order: 3;
   }
-  .theme-restaurant .food-menu ul {
-    grid-template-columns: 1fr;
-  }
-  .theme-restaurant .menu-item-card .entry-restaurant {
-    min-height: 11rem;
-  }
 }
 @media (max-width: 560px) {
-  .theme-restaurant .menu-item-card .entry-restaurant {
-    grid-template-columns: minmax(6rem, 35%) minmax(0, 1fr);
-  }
-  .theme-restaurant .menu-item-card .entry-copy {
-    padding: 0.9rem;
-  }
-  .theme-restaurant .menu-item-card .entry-summary {
-    display: none;
-  }
   .theme-restaurant .order-field-grid,
   .theme-restaurant .order-suggestions > div {
     grid-template-columns: 1fr;
@@ -549,8 +446,153 @@
     justify-content: space-between;
   }
 }
-@media (prefers-reduced-motion: reduce) {
-  .theme-restaurant .menu-item-card {
-    transition: none;
-  }
+.theme-restaurant .food-menu {
+  display: block;
+}
+.theme-restaurant .food-menu ul,
+.business-site.theme-restaurant .food-featured-items {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 18rem), 1fr));
+  gap: 0.75rem;
+  list-style: none;
+  padding: 0;
+}
+.theme-restaurant .food-menu ul li {
+  min-width: 0;
+  border: 0;
+}
+.theme-restaurant .menu-item-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-content: start;
+  gap: 0.85rem;
+  height: 100%;
+  min-width: 0;
+  padding: 0.85rem;
+  border: 1px solid #dfdbc9;
+  border-radius: 12px;
+  background: #fffdf7;
+  color: #24382b;
+  text-align: left;
+}
+.theme-restaurant .menu-item-card:has(.dish-thumbnail) {
+  grid-template-columns: clamp(4.5rem, 8vw, 6rem) minmax(0, 1fr);
+}
+.dish-thumbnail {
+  display: block;
+  align-self: start;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 8px;
+}
+.dish-thumbnail img,
+.special-photo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.dish-details {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.dish-details h3,
+.special-details h3 {
+  font:
+    600 clamp(1.05rem, 1.5vw, 1.28rem)/1.22 Raleway,
+    sans-serif;
+  letter-spacing: -0.025em;
+  margin: 0;
+}
+.dish-details h3 a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+}
+.dish-details p,
+.special-details p {
+  margin: 0.25rem 0 0.5rem;
+  color: #4e594d;
+  font-size: 0.85rem;
+  line-height: 1.45;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.dish-details .item-price {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  align-items: baseline;
+  font-size: 0.94rem;
+}
+.dish-actions {
+  margin-top: 0.45rem;
+}
+.theme-restaurant .dish-actions > :is(button, a) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0.3rem 0.8rem;
+  border-radius: 7px;
+  background: #e6ecdc;
+  color: #223b29;
+  font:
+    600 0.8rem/1.2 Raleway,
+    sans-serif;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.theme-restaurant .dish-actions > :is(button, a):hover {
+  background: #d7e1cc;
+}
+.food-specials {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  gap: 0 clamp(1rem, 3vw, 2.2rem);
+}
+.food-special {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: clamp(0.6rem, 2vw, 1.15rem);
+  border-block-start: 1px solid #abaf97;
+  padding: 1.05rem 0;
+  min-width: 0;
+  color: #263a2c;
+  text-decoration: none;
+  text-align: left;
+}
+.food-special:has(.special-photo) {
+  grid-template-columns: clamp(5rem, 10vw, 8rem) minmax(0, 1fr) auto;
+}
+.special-photo {
+  display: block;
+  aspect-ratio: 1.2;
+  overflow: hidden;
+  border-radius: 6px;
+}
+.special-details {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.special-value {
+  display: block;
+  margin-bottom: 0.3rem;
+  color: #704521;
+  font:
+    600 0.85rem/1.2 Raleway,
+    sans-serif;
+}
+.special-details h3 {
+  font-size: clamp(1.1rem, 1.8vw, 1.5rem);
+}
+.food-special:hover h3,
+.dish-details h3 a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.16em;
+}
+.food-special svg {
+  align-self: center;
 }

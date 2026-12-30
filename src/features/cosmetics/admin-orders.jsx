@@ -1,8 +1,9 @@
 "use client";
+import { DeleteEntry } from "@/components/admin/delete-entry";
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-export function CosmeticsOrders({ orders, error }) {
+export function CosmeticsOrders({ orders, error, canDelete }) {
   const router = useRouter();
   const [notice, setNotice] = useState("");
   const [busy, setBusy] = useState("");
@@ -76,6 +77,9 @@ export function CosmeticsOrders({ orders, error }) {
           >
             Invoice - Print - Share
           </Link>
+          {canDelete && (
+            <DeleteEntry code="cosmetics" table="orders" label={o.reference} id={o.id} />
+          )}
         </article>
       ))}
     </section>

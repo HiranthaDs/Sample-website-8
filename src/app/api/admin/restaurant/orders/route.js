@@ -18,12 +18,14 @@ export async function GET() {
       .from("orders")
       .select("id", { count: "exact", head: true })
       .eq("business_id", admin.business.id)
+      .is("removed_from_list_by", null)
       .eq("order_type", "restaurant")
       .eq("status", "new"),
     admin.supabase
       .from("orders")
       .select("reference, created_at")
       .eq("business_id", admin.business.id)
+      .is("removed_from_list_by", null)
       .eq("order_type", "restaurant")
       .order("created_at", { ascending: false })
       .limit(1)
@@ -68,6 +70,7 @@ export async function PATCH(request) {
     .select("id")
     .eq("id", input.orderId)
     .eq("business_id", admin.business.id)
+    .is("removed_from_list_by", null)
     .eq("order_type", "restaurant")
     .maybeSingle();
   if (!existing) return Response.json({ error: "Order unavailable." }, { status: 404 });

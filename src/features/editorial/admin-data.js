@@ -88,7 +88,7 @@ export async function workspaceItems(supabase, business) {
   const config = { table, maxImages: 1 };
   const hasImages = await supportsEditorImages(supabase, business, config);
   const columns =
-    "id,name,publication_status,revision," +
+    "id,name,publication_status,revision,display_order," +
     (rooms ? "regular_nightly_rate" : "regular_price") +
     (hasImages ? ",editorial_images" : "") +
     (business.code === "restaurant" ? ",category_id" : "");
@@ -101,6 +101,7 @@ export async function workspaceItems(supabase, business) {
     name: row.name,
     publication_status: row.publication_status,
     revision: row.revision,
+    display_order: row.display_order,
     category_id: row.category_id ?? null,
     price: row.regular_nightly_rate ?? row.regular_price,
     image: urls.get(row.editorial_images?.[0]?.path) ?? null,

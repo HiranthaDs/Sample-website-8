@@ -1,3 +1,5 @@
+import { FrondTransition } from "@/features/restaurant/frond-transition";
+import "./palm.css";
 import { BusinessLayout } from "@/components/public/business-layout";
 import "@/features/restaurant/restaurant.css";
 
@@ -5,5 +7,10 @@ import "@/features/restaurant/restaurant.css";
 export const dynamic = "force-dynamic";
 
 export default function Layout({ children }) {
-  return <BusinessLayout business="restaurant">{children}</BusinessLayout>;
+  return (
+    <>
+      <FrondTransition />
+      <BusinessLayout business="restaurant">{children}</BusinessLayout>
+    </>
+  );
 }

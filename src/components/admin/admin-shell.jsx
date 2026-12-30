@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { CircleUserRound, History, LayoutGrid, PanelsTopLeft, Users } from "lucide-react";
 import { workspaceConfig } from "@/lib/admin/workspace-config";
@@ -72,7 +73,13 @@ export function AdminShell({ children, profile, isSuperAdmin, memberships }) {
           <nav aria-label="Business workspaces">
             {businesses.map(([code, b]) => (
               <AdminNavLink key={code} href={"/admin/" + code}>
-                <SectionIcon name={code} />
+                <Image
+                  alt=""
+                  width={32}
+                  height={30}
+                  style={{ objectFit: "contain" }}
+                  src={"/brands/" + code + ".webp"}
+                />
                 {b.name}
               </AdminNavLink>
             ))}

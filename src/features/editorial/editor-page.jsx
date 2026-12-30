@@ -153,6 +153,7 @@ export async function EditorialPage({ businessCode, section, query }) {
     business,
     config,
     "id, revision, publication_status, updated_at," +
+      (config.fields.some((f) => f.name === "display_order") ? "display_order," : "") +
       (config.siteKind
         ? "draft_content, published_revision"
         : section === "offers"
@@ -384,7 +385,11 @@ export async function EditorialPage({ businessCode, section, query }) {
                 icon={section}
                 href={href + "?edit=" + row.id}
                 label={row.draft_content?.title ?? row.name ?? row.title}
-                description={"Edited " + formatDate(row.updated_at)}
+                description={
+                  (row.display_order != null ? "Display order " + row.display_order + " · " : "") +
+                  "Edited " +
+                  formatDate(row.updated_at)
+                }
                 trailing={
                   <Badge tone={row.publication_status === "published" ? "success" : "neutral"}>
                     {statuses[row.publication_status] ?? row.publication_status}

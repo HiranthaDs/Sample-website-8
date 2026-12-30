@@ -1,5 +1,47 @@
 # Progress
 
+## 2026-12-30 — Food Hut foliage and menu review
+
+- Replaced the illustrated canopy with two transparent/opaque WebP assets, a textured background and 32 moving fronds. The canvas renderer bends each image along its length, staggers arrivals and stops drawing when the group exits. The Restaurant hero uses the same cutout.
+- Rebuilt featured dishes, menu entries and basket suggestions as compact thumbnail layouts. Restaurant offers, packages and events use photo rows with the published price or discount, title and detail link. Offers can use an eligible dish photo on the homepage and the offers listing.
+- Verified the home, menu and offers layouts at 320, 390, 768 and 1366 px in Chromium. Checked an add-to-basket action, the fully covered transition, browser Back and reduced motion. Inspected the mobile card, offer and canopy screenshots. Current milestone is the shared workspace release, with owner review of the Food Hut experience next.
+- `npm run check` passed, including 56 tests and the production build. The basket browser test initially timed out on mobile while the destination was loading. After prefetching on transition start and waiting for the cart URL in the test, the basket and dish-image checks passed on mobile Chromium and WebKit.
+
+<details>
+<summary>Food Hut image assets and generation prompts</summary>
+
+Both decorative assets were generated with the built-in ImageGen tool and encoded as WebP. Menu and offer photos remain published catalogue assets.
+
+- `public/images/food-hut/coconut-frond.webp` — “One complete real-looking Cocos nucifera frond photographed in diffuse tropical daylight as an isolated botanical specimen. Horizontal landscape composition, bare stem at left, tapering tip at right, gently arching in an organic shallow curve. Long slightly irregular green folded pinnae, natural fibrous ribs and fine parallel veins, a few ochre dry tips, varied speckling, subtle reflected olive light and deep green shadows between overlapping blades. Entire single frond in sharp focus with breathing room around every tip. True transparent background. No trunk, text, illustration, outlines, cast shadow or ground.”
+- `public/images/food-hut/coconut-canopy.webp` — “Photorealistic close photograph of densely overlapping coconut palm fronds filling every edge of a landscape frame, as if standing immediately underneath the woven canopy of a tropical coconut grove. Layers of olive, forest green and muted sage leaflets crossing at irregular diagonals, fine ribbing, natural folds, low soft shade. Frame filled entirely by leaves with deep shaded leaves behind the foreground blades. No sky, grass, trunk, coconuts, text, illustration or hard shafts of light. A quiet natural photographic background texture for moving foreground fronds.”
+
+</details>
+
+## 2026-12-30 — Food Hut full-screen canopy
+
+- Changed the Restaurant transition in `frond-transition.jsx` and `palm.css` to descend in eight overlapping fronds, close over an opaque green backing and move offscreen as one group. Internal link navigation starts under full cover. Reduced motion keeps the direct link behavior.
+- Verified the phase sequence, edge coverage, destination, browser Back and reduced motion in Chromium at 390 px and 1366 px. `npm run check` passed. Current milestone remains shared workspace acceptance. Next is owner review of the full-screen motion.
+
+## 2026-12-30 — Food Hut transition revision
+
+- Reworked the Restaurant navigation overlay in `frond-transition.jsx` and `palm.css` into one 2.3-second downward pass. Redrew the coconut illustration with fewer, wider leaflets and staggered two fronds at different scales.
+- Chromium verified downward travel, completion, browser Back and reduced motion at 390 px and 1366 px. Inspected the mobile midpoint. `npm run check` passed. The current milestone is shared workspace acceptance, with owner review of the revised motion next.
+
+## 2026-12-30 — Food Hut coconut fronds
+
+- Added an original coconut-frond illustration, a four-layer navigation transition in the Restaurant layout, a Sinhala welcome and a palm-green, paper and brass palette. The transition follows internal route changes and respects reduced motion.
+- Verified forward navigation, browser Back and reduced motion in Chromium at 390 px and 1366 px. Inspected the mobile transition frame. `npm run check` passed. The shared workspace release remains the current milestone, with owner review of the Food Hut presentation next.
+
+## 2026-12-30 — Published covers, checkout and print
+
+- Restored the first published Cosmetics campaign, added 20/60 word reading controls, and shared the supplied transfer accounts between checkout, saved orders and pending printed transfer invoices. Updated A4 print rules and Food Hut promotion cards with linked menu photography.
+- Chromium at 390 px loaded a Supabase hero and the Saturday offer dish photo. Food Hut and Villa have no published hero sections. Next verify the live artwork and a physical print with the owner during workspace acceptance.
+
+## 2026-12-29 — Cloudflare preparation and storefront
+
+- Added compact portal logos, six lightweight TikTok covers with click-to-load playback, agent carousel, search and product layout changes. Updated catalogue editing and removal. Workspace removal retains historical records. The deletion PIN is a server secret.
+- Verified a local Worker build and Wrangler dry run. Disposable SQL verification passed all migrations and eight restricted role suites. Before release apply the workspace removal migration with owner approval, configure the Worker secrets and verify authenticated acceptance. Current milestone is the shared workspace release.
+
 ## 2026-12-29 — Source handoff
 
 - Prepared the current Food Hut, Cosmetics, admin, migration, and documentation work for GitHub. Fixed formatting in `src/components/admin/settings.css` and trailing whitespace in the bundled font license.

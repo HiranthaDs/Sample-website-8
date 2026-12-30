@@ -36,6 +36,7 @@ export async function GET() {
     .from("orders")
     .select("id,reference")
     .eq("business_id", scope.id)
+    .is("removed_from_list_by", null)
     .eq("order_type", "cosmetics")
     .eq("status", "new")
     .order("created_at", { ascending: false })

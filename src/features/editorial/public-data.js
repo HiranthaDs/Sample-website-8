@@ -52,9 +52,9 @@ export async function publishedInclusions(code, contents) {
   );
 }
 
-export async function cosmeticsOfferPhoto(offer) {
+export async function catalogOfferPhoto(offer, code = "cosmetics") {
   if (!offer) return null;
-  const business = await getBusiness("cosmetics");
+  const business = await getBusiness(code);
   if (!business) return null;
   const client = createPublicClient();
   const { data: targets } = await client
@@ -64,13 +64,13 @@ export async function cosmeticsOfferPhoto(offer) {
     .eq("offer_id", offer.id)
     .limit(1);
   const target = targets?.[0];
-  if (!target) return null;
+  if (!target || !["category", "catalog_item"].includes(target.target_type)) return null;
   let products = client
     .from("catalog_items")
     .select("editorial_images")
     .eq("business_id", business.id)
     .eq("publication_status", "published")
-    .eq("item_type", "cosmetics_product")
+    .eq("item_type", code === "restaurant" ? "restaurant_item" : "cosmetics_product")
     .not("editorial_images->0", "is", null);
   if (target.target_type === "catalog_item") products = products.eq("id", target.catalog_item_id);
   if (target.target_type === "category") products = products.eq("category_id", target.category_id);
