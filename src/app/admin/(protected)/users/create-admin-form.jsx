@@ -23,28 +23,42 @@ export function CreateAdminForm({ businesses, roles, owner = true }) {
     setMessage(null);
     const element = event.currentTarget;
     const form = new FormData(element);
-    const response = await fetch("/api/admin/users", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        email: form.get("email"),
-        displayName: form.get("displayName"),
-        temporaryPassword: form.get("temporaryPassword"),
-        roleCode,
-        businessCode: businessRequired ? form.get("businessCode") : null,
-      }),
-    });
-    const body = await response.json().catch(() => ({}));
-    if (!response.ok) {
-      setMessage({ type: "error", text: body.error || "The administrator could not be created." });
+    try {
+      const response = await fetch("/api/admin/users", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email: form.get("email"),
+          displayName: form.get("displayName"),
+          temporaryPassword: form.get("temporaryPassword"),
+          roleCode,
+          businessCode: businessRequired ? form.get("businessCode") : null,
+        }),
+      });
+      const body = await response.json();
+      if (!body || typeof body !== "object") throw new Error("Invalid account response");
+      if (!response.ok) {
+        setMessage({
+          type: "error",
+          text:
+            typeof body.error === "string" ? body.error : "The administrator could not be created.",
+        });
+        return;
+      }
+      if (typeof body.message !== "string" || !body.message)
+        throw new Error("Missing account confirmation");
+      element.reset();
+      setRoleCode(owner ? "business_admin" : "restaurant_waiter");
+      setMessage({ type: "success", text: body.message });
+      router.refresh();
+    } catch {
+      setMessage({
+        type: "error",
+        text: "Account creation could not be confirmed. Your details have been kept. Please retry or contact the site owner.",
+      });
+    } finally {
       setPending(false);
-      return;
     }
-    element.reset();
-    setRoleCode(owner ? "business_admin" : "restaurant_waiter");
-    setMessage({ type: "success", text: body.message });
-    setPending(false);
-    router.refresh();
   }
 
   return (

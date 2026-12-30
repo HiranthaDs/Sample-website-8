@@ -18,7 +18,20 @@ export default async function AdministratorsPage() {
   )
     return <p>Account management access required.</p>;
 
-  const membershipReader = account.isSuperAdmin ? supabase : createAdminClient();
+  let membershipReader;
+  try {
+    membershipReader = account.isSuperAdmin ? supabase : createAdminClient();
+  } catch {
+    return (
+      <section className="settings-page-heading">
+        <h1>Accounts</h1>
+        <p role="alert">
+          Account management is temporarily unavailable. The site owner needs to configure the
+          Supabase server secret in the deployed Worker and retry.
+        </p>
+      </section>
+    );
+  }
   const membershipsQuery = membershipReader
     .from("business_memberships")
     .select(
@@ -31,14 +44,29 @@ export default async function AdministratorsPage() {
         (m) => m.businesses?.code === "restaurant" && m.roles?.code === "business_admin",
       ).business_id,
     );
-  const [{ data: businesses }, { data: roles }, { data: memberships }] = await Promise.all([
-    supabase.from("businesses").select("id, code, name").eq("status", "active").order("code"),
-    supabase
-      .from("roles")
-      .select("id, code, name, description, scope, is_super_admin")
-      .order("name"),
-    membershipsQuery.order("created_at", { ascending: false }),
-  ]);
+  let businesses, roles, memberships;
+  try {
+    const results = await Promise.all([
+      supabase.from("businesses").select("id, code, name").eq("status", "active").order("code"),
+      supabase
+        .from("roles")
+        .select("id, code, name, description, scope, is_super_admin")
+        .order("name"),
+      membershipsQuery.order("created_at", { ascending: false }),
+    ]);
+    if (results.some((result) => result.error)) throw new Error("Account lookup failed");
+    [businesses, roles, memberships] = results.map((result) => result.data);
+  } catch {
+    return (
+      <section className="settings-page-heading">
+        <h1>Accounts</h1>
+        <p role="alert">
+          Account management could not load. Check the server configuration and account permissions,
+          then reload this page.
+        </p>
+      </section>
+    );
+  }
 
   return (
     <div className="mx-auto max-w-7xl">

@@ -1,5 +1,11 @@
 # Progress
 
+## 2026-12-30 ? Add waiter account recovery
+
+- Guarded privileged client initialization and account-list lookups on the Accounts page reached by Add waiter. The page now reports setup or access failures instead of throwing during rendering. Kept the existing owner and Food Hut business-admin authorization checks.
+- Moved account-creation client initialization into its error boundary and added JSON handling for session failures. The creation form retains its values and resets pending state after network, malformed-response or API failures.
+- npm run check passed, including 67 tests and the production build. Cloudflare Worker build and Wrangler dry run passed. Six focused regression tests passed for missing secrets, authorization, API failure responses and form recovery. Anonymous live requests to the waiter and Accounts routes redirected to login. Authenticated production acceptance and the precise Ray-ID stack remain unavailable because Cloudflare CLI authentication has expired. Current milestone remains shared workspace acceptance.
+
 ## 2026-12-30 ? Public order response recovery
 
 - Confirmed the live Cosmetics order endpoint returned Cloudflare 1101 HTML even for an empty validation request. Moved server-secret validation from module import into request-time getters, added JSON exception boundaries to the public submission handlers, and preserved saved references if optional order-summary/WhatsApp preparation fails.

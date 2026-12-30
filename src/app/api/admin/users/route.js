@@ -26,7 +26,7 @@ async function findUserByEmail(admin, email) {
   throw new Error("Administrator lookup safety limit reached.");
 }
 
-export async function POST(request) {
+async function createAccount(request) {
   if (!isAllowedRequestOrigin(request))
     return json({ error: "The request origin is not allowed." }, 403);
   if (!request.headers.get("content-type")?.toLowerCase().startsWith("application/json")) {
@@ -67,9 +67,8 @@ export async function POST(request) {
     )
   )
     return json({ error: "Only an owner can grant this role." }, 403);
-  const admin = createAdminClient();
-
   try {
+    const admin = createAdminClient();
     if (await findUserByEmail(admin, input.email)) {
       return json({ error: "An authentication account already uses this email." }, 409);
     }
@@ -131,5 +130,20 @@ export async function POST(request) {
   } catch (error) {
     console.error("Administrator creation failed", { code: error.code ?? "unknown" });
     return json({ error: "The administrator could not be created. No password was logged." }, 500);
+  }
+}
+
+// Include authentication and client initialization in the JSON error boundary.
+export async function POST(request) {
+  try {
+    return await createAccount(request);
+  } catch {
+    return json(
+      {
+        error:
+          "Account management is temporarily unavailable. Please retry or contact the site owner.",
+      },
+      503,
+    );
   }
 }
