@@ -1,5 +1,11 @@
 # Progress
 
+## 2026-12-30 ? Public order response recovery
+
+- Confirmed the live Cosmetics order endpoint returned Cloudflare 1101 HTML even for an empty validation request. Moved server-secret validation from module import into request-time getters, added JSON exception boundaries to the public submission handlers, and preserved saved references if optional order-summary/WhatsApp preparation fails.
+- Added a shared response reader to Cosmetics, Food Hut and Villa forms. Non-JSON errors and missing references retain the form/basket and idempotency key. The Cosmetics submission and saved-order WhatsApp buttons now use green styling, chat icons and a saving indicator with reduced-motion support.
+- npm run check passed, including 61 tests and the production build. Cloudflare Worker build and Wrangler dry run passed. Five focused regression tests passed. A mobile Chromium checkout using a mocked HTML failure retained its details and retried with the same key, then displayed the saved reference. The live production save remains unverified until the pushed build is released with the SUPABASE_SECRET_KEY runtime secret. Current milestone remains shared workspace acceptance.
+
 ## 2026-12-30 ? Villa navigation and room cards
 
 - Rebuilt the Villa header with a compact crest and wordmark, primary links, an Explore dropdown and a visible stay action. Restyled the mobile navigation and retained its keyboard focus handling.

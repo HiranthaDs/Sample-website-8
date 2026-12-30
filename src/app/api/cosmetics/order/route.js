@@ -1,3 +1,4 @@
+import { submissionHandler } from "@/lib/http/submission-handler";
 import { createHash } from "node:crypto";
 import { z } from "zod";
 
@@ -50,7 +51,7 @@ function validGoogleMapsUrl(value) {
   }
 }
 
-export async function POST(request) {
+async function submit(request) {
   if (!isAllowedRequestOrigin(request))
     return Response.json({ error: "Request origin is not allowed." }, { status: 403 });
   if (Number(request.headers.get("content-length") || 0) > 16384)
@@ -131,46 +132,57 @@ export async function POST(request) {
     );
   }
 
-  const { data: order } = await client
-    .from("orders")
-    .select(
-      "id, estimated_total, currency, business_id, fulfillment_type, requested_for, customer_name_snapshot, customer_phone_snapshot, customer_email_snapshot, secondary_phone, payment_method, delivery_address, delivery_maps_url, special_instructions",
-    )
-    .eq("reference", reference)
-    .single();
-  if (!order) {
+  try {
+    const { data: order } = await client
+      .from("orders")
+      .select(
+        "id, estimated_total, currency, business_id, fulfillment_type, requested_for, customer_name_snapshot, customer_phone_snapshot, customer_email_snapshot, secondary_phone, payment_method, delivery_address, delivery_maps_url, special_instructions",
+      )
+      .eq("reference", reference)
+      .single();
+    if (!order) {
+      return Response.json(
+        { reference, estimatedTotal: null, currency: "LKR", whatsappUrl: null },
+        { status: 201, headers: { "Cache-Control": "no-store" } },
+      );
+    }
+    const { data: lines } = await client
+      .from("order_items")
+      .select("item_name_snapshot, variant_name_snapshot, quantity, unit_price, line_total")
+      .eq("order_id", order.id)
+      .order("created_at");
+    const itemSummary = (lines ?? [])
+      .map(
+        (line) =>
+          `${line.quantity} × ${line.item_name_snapshot}${line.variant_name_snapshot ? ` (${line.variant_name_snapshot})` : ""} — ${order.currency} ${line.unit_price} each, ${line.line_total} total`,
+      )
+      .join("\n");
+    const delivery =
+      order.fulfillment_type === "delivery"
+        ? `\nDelivery address: ${order.delivery_address || "To confirm"}${order.delivery_maps_url ? `\nMap pin: ${order.delivery_maps_url}` : ""}`
+        : "";
+    const timing = order.requested_for
+      ? `\nPreferred time: ${new Date(order.requested_for).toLocaleString("en-LK", { timeZone: "Asia/Colombo" })} (Sri Lanka time)`
+      : "";
+    const note = order.special_instructions ? `\nNotes: ${order.special_instructions}` : "";
+    const message = `Hello Yellow Girl Cosmetics, I submitted order request ${reference}.\nName: ${order.customer_name_snapshot}\nPhone: ${order.customer_phone_snapshot}\nSecond phone: ${order.secondary_phone || "-"}\nEmail: ${order.customer_email_snapshot || "-"}\nPayment: ${order.payment_method}\nTotal: ${order.currency} ${order.estimated_total}\n${itemSummary}\nRequest: ${order.fulfillment_type}${timing}${delivery}${note}\nPlease confirm availability and the final total.`;
+    return Response.json(
+      {
+        reference,
+        estimatedTotal: order?.estimated_total ?? null,
+        currency: order?.currency ?? "LKR",
+        whatsappUrl: await cosmeticsWhatsAppUrl(message),
+      },
+      { status: 201, headers: { "Cache-Control": "no-store" } },
+    );
+  } catch {
+    // The database already returned a saved reference. Optional handoff failures
+    // must not turn that successful save into an unconfirmed checkout.
     return Response.json(
       { reference, estimatedTotal: null, currency: "LKR", whatsappUrl: null },
       { status: 201, headers: { "Cache-Control": "no-store" } },
     );
   }
-  const { data: lines } = await client
-    .from("order_items")
-    .select("item_name_snapshot, variant_name_snapshot, quantity, unit_price, line_total")
-    .eq("order_id", order.id)
-    .order("created_at");
-  const itemSummary = (lines ?? [])
-    .map(
-      (line) =>
-        `${line.quantity} × ${line.item_name_snapshot}${line.variant_name_snapshot ? ` (${line.variant_name_snapshot})` : ""} — ${order.currency} ${line.unit_price} each, ${line.line_total} total`,
-    )
-    .join("\n");
-  const delivery =
-    order.fulfillment_type === "delivery"
-      ? `\nDelivery address: ${order.delivery_address || "To confirm"}${order.delivery_maps_url ? `\nMap pin: ${order.delivery_maps_url}` : ""}`
-      : "";
-  const timing = order.requested_for
-    ? `\nPreferred time: ${new Date(order.requested_for).toLocaleString("en-LK", { timeZone: "Asia/Colombo" })} (Sri Lanka time)`
-    : "";
-  const note = order.special_instructions ? `\nNotes: ${order.special_instructions}` : "";
-  const message = `Hello Yellow Girl Cosmetics, I submitted order request ${reference}.\nName: ${order.customer_name_snapshot}\nPhone: ${order.customer_phone_snapshot}\nSecond phone: ${order.secondary_phone || "-"}\nEmail: ${order.customer_email_snapshot || "-"}\nPayment: ${order.payment_method}\nTotal: ${order.currency} ${order.estimated_total}\n${itemSummary}\nRequest: ${order.fulfillment_type}${timing}${delivery}${note}\nPlease confirm availability and the final total.`;
-  return Response.json(
-    {
-      reference,
-      estimatedTotal: order?.estimated_total ?? null,
-      currency: order?.currency ?? "LKR",
-      whatsappUrl: await cosmeticsWhatsAppUrl(message),
-    },
-    { status: 201, headers: { "Cache-Control": "no-store" } },
-  );
 }
+
+export const POST = submissionHandler(submit);

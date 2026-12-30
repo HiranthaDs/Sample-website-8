@@ -1,4 +1,5 @@
 "use client";
+import { readSubmissionResponse } from "@/lib/http/submission-response";
 
 import { useState, useSyncExternalStore } from "react";
 import Script from "next/script";
@@ -94,8 +95,7 @@ export function StayForm({ rooms, selectedRoom, siteKey }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
       });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Please try again.");
+      const data = await readSubmissionResponse(response);
       setResult(data);
       setKey(crypto.randomUUID());
     } catch (cause) {

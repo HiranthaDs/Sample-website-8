@@ -1,3 +1,4 @@
+import { submissionHandler } from "@/lib/http/submission-handler";
 import { createHash } from "node:crypto";
 import { z } from "zod";
 
@@ -26,7 +27,7 @@ const staySchema = z.strictObject({
   turnstile: z.string().max(2048),
 });
 
-export async function POST(request) {
+async function submit(request) {
   if (!isAllowedRequestOrigin(request))
     return Response.json({ error: "Request origin is not allowed." }, { status: 403 });
   if (Number(request.headers.get("content-length") || 0) > 8192)
@@ -100,3 +101,5 @@ export async function POST(request) {
     { status: 201, headers: { "Cache-Control": "no-store" } },
   );
 }
+
+export const POST = submissionHandler(submit);

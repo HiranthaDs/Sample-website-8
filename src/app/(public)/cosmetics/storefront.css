@@ -2151,3 +2151,51 @@
   font-weight: 600;
   user-select: all;
 }
+.business-site.theme-cosmetics .whatsapp-order-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.65rem;
+  min-height: 54px;
+  padding: 0.9rem 1.2rem;
+  border: 1px solid #116c39;
+  border-radius: 10px;
+  background: #128c46;
+  color: #fff;
+  font-weight: 600;
+  text-decoration: none;
+  box-shadow: 0 4px 14px #128c4620;
+  transition:
+    background 180ms ease,
+    box-shadow 180ms ease;
+}
+.business-site.theme-cosmetics .whatsapp-order-button:hover {
+  background: #107c3e;
+  box-shadow: 0 5px 18px #128c4630;
+}
+.business-site.theme-cosmetics .whatsapp-order-button:focus-visible {
+  outline: 3px solid #128c46;
+  outline-offset: 4px;
+}
+.business-site.theme-cosmetics .whatsapp-order-button:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+.whatsapp-order-button svg {
+  flex-shrink: 0;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .whatsapp-saving-icon {
+    animation: whatsapp-saving 1s linear infinite;
+  }
+  @keyframes whatsapp-saving {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .business-site.theme-cosmetics .whatsapp-order-button {
+    transition: none;
+  }
+}

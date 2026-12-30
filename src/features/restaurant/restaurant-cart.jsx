@@ -1,4 +1,5 @@
 "use client";
+import { readSubmissionResponse } from "@/lib/http/submission-response";
 
 import Link from "next/link";
 import Script from "next/script";
@@ -182,8 +183,7 @@ export function RestaurantCart({ catalogue, siteKey }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(body),
       });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Please try again.");
+      const data = await readSubmissionResponse(response);
       setResult(data);
       clearRestaurantCart();
       setKey(crypto.randomUUID());

@@ -1,4 +1,5 @@
 "use client";
+import { readSubmissionResponse } from "@/lib/http/submission-response";
 import { BankAccounts } from "./bank-accounts";
 import Link from "next/link";
 import Script from "next/script";
@@ -6,7 +7,15 @@ import { minorUnits, money } from "@/features/invoices/document-model";
 import { useRef, useState } from "react";
 import { PhoneField } from "@/components/public/phone-field";
 import { EditorialImage, isPublicImage } from "@/components/public/editorial-image";
-import { ArrowRight, Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
+import {
+  ArrowRight,
+  MessageCircle,
+  LoaderCircle,
+  Minus,
+  Plus,
+  ShoppingBag,
+  Trash2,
+} from "lucide-react";
 import {
   addCosmeticsItem,
   useCosmeticsCart,
@@ -102,8 +111,7 @@ export function CosmeticsBasket({ items, siteKey, directItem = null }) {
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ ...payload, key: key.current }),
       });
-      const result = await response.json();
-      if (!response.ok) throw new Error(result.error);
+      const result = await readSubmissionResponse(response);
       setSaved({ ...result, payment: values.payment_method });
       if (!directItem) clearCosmeticsCart();
       if (result.whatsappUrl) window.location.assign(result.whatsappUrl);
@@ -121,7 +129,8 @@ export function CosmeticsBasket({ items, siteKey, directItem = null }) {
         <p>Your reference is {saved.reference}.</p>
         {saved.payment === "bank_transfer" && <BankAccounts />}
         {saved.whatsappUrl ? (
-          <a className="business-action" href={saved.whatsappUrl}>
+          <a className="business-action whatsapp-order-button" href={saved.whatsappUrl}>
+            <MessageCircle size={20} aria-hidden="true" />
             Open WhatsApp with order details
           </a>
         ) : (
@@ -306,7 +315,17 @@ export function CosmeticsBasket({ items, siteKey, directItem = null }) {
                   <div className="cf-turnstile" data-sitekey={siteKey} />
                 </>
               )}
-              <button className="business-action" disabled={busy}>
+              <button
+                className="business-action whatsapp-order-button"
+                type="submit"
+                disabled={busy}
+                aria-busy={busy}
+              >
+                {busy ? (
+                  <LoaderCircle className="whatsapp-saving-icon" size={20} aria-hidden="true" />
+                ) : (
+                  <MessageCircle size={20} aria-hidden="true" />
+                )}
                 {busy ? "Saving order..." : "Save order & open WhatsApp"}
               </button>
               {error && <p role="alert">{error}</p>}
