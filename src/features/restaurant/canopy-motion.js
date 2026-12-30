@@ -75,11 +75,13 @@ export function createCanopy(canvas) {
         const right = (i + depth) % 2 === 1;
         const row = (i + 0.45) / count;
         const seed = i * 2.37 + depth * 1.83;
-        const length = Math.min(w * 1.14, Math.max(w * (w > h ? 0.79 : 1.04), h * 0.49)) * span;
+        const mobileZoom = w < 650 ? 1.45 : 1;
+        const length =
+          Math.min(w * 1.14, Math.max(w * (w > h ? 0.79 : 1.04), h * 0.49)) * span * mobileZoom;
         const progress = Math.min(1, Math.max(0, (elapsed - row * 240 - depth * 60) / 820));
         const lift = (1 - progress) ** 2.8;
         const phase = elapsed / 720 + seed;
-        const x = w * (inset + 0.035 * Math.sin(seed));
+        const x = w * (inset + 0.035 * Math.sin(seed) - (mobileZoom - 1) * 0.55);
         ctx.save();
         ctx.translate(right ? w - x : x, h * row - lift * (h + length * 0.55));
         ctx.scale(right ? -1 : 1, 1 + 0.035 * Math.sin(phase * 1.36));

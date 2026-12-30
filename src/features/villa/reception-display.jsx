@@ -179,6 +179,58 @@ export function ReceptionDisplay({ month, bookings, blocks, units, rooms }) {
             </tr>
           </thead>
           <tbody>
+            {rooms
+              .filter((room) => !filter || room.id === filter)
+              .map((room) => {
+                const inventory = units.filter(
+                  (unit) => unit.room_type_id === room.id && unit.status === "active",
+                );
+                return (
+                  <tr key={"summary-" + room.id}>
+                    <th scope="row">
+                      {room.name}
+                      <small>{inventory.length} active rooms</small>
+                    </th>
+                    {dates.map((date) => {
+                      const available = inventory.filter(
+                        (unit) =>
+                          !active.some(
+                            (booking) =>
+                              booking.inventory_unit_id === unit.id &&
+                              booking.check_in <= date &&
+                              booking.check_out > date,
+                          ) &&
+                          !blocks.some(
+                            (block) =>
+                              block.is_active &&
+                              block.inventory_unit_id === unit.id &&
+                              block.blocked_range?.slice(1, 11) <= date &&
+                              block.blocked_range?.slice(12, 22) > date,
+                          ),
+                      ).length;
+                      return (
+                        <td key={date}>
+                          <strong
+                            aria-label={
+                              date +
+                              ", " +
+                              room.name +
+                              ", " +
+                              available +
+                              " of " +
+                              inventory.length +
+                              " available"
+                            }
+                          >
+                            {available}/{inventory.length}
+                          </strong>
+                          <small> available</small>
+                        </td>
+                      );
+                    })}
+                  </tr>
+                );
+              })}
             {units
               .filter((unit) => !filter || unit.room_type_id === filter)
               .map((unit) => (

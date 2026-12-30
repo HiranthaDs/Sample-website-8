@@ -1,5 +1,11 @@
 # Progress
 
+## 2026-12-30 ? Cloudflare configuration and admin follow-up
+
+- Added build-variable preflight, Worker build selection and Node 22 pin. Increased mobile canopy scale by 45 percent and moved its stems beyond the screen edge. Added per-room-type daily available/total counts to the reception calendar.
+- Validation passed for npm run check and npm run cloudflare:check, including the Worker dry run. The revised legacy orders query succeeded against the hosted API.
+- Hosted read-only verification found orders.removed_from_list_by missing. Cosmetics orders now support that older schema while migration-dependent deletion is disabled. The existing workspace-removal migration still needs application. Supabase CLI returned a 403 privileges error. Cloudflare build variables and the intended production URL remain required.
+
 ## 2026-12-30 — Food Hut foliage and menu review
 
 - Replaced the illustrated canopy with two transparent/opaque WebP assets, a textured background and 32 moving fronds. The canvas renderer bends each image along its length, staggers arrivals and stops drawing when the group exits. The Restaurant hero uses the same cutout.
