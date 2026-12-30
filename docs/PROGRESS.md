@@ -1,5 +1,11 @@
 # Progress
 
+## 2026-12-30 ? Villa navigation and room cards
+
+- Rebuilt the Villa header with a compact crest and wordmark, primary links, an Explore dropdown and a visible stay action. Restyled the mobile navigation and retained its keyboard focus handling.
+- Rebuilt Villa room cards as photo tiles with supplied capacity, bed and size details, optional description, nightly pricing and a room-details link. The homepage and room listing share the component. Used the existing Raleway font and a cream/olive palette.
+- Chromium checks passed at 320, 390, 768, 1024 and 1440 px with no horizontal overflow. Verified desktop dropdown, mobile menu close/focus, and room-details navigation. Reviewed room listing screenshots on phone and desktop. npm run check passed, including 56 tests and the production build. Current milestone remains shared workspace acceptance. Next is owner review of the Villa presentation.
+
 ## 2026-12-30 ? Cloudflare configuration and admin follow-up
 
 - Added build-variable preflight, Worker build selection and Node 22 pin. Increased mobile canopy scale by 45 percent and moved its stems beyond the screen edge. Added per-room-type daily available/total counts to the reception calendar.

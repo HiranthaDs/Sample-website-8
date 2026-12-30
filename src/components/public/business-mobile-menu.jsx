@@ -26,6 +26,28 @@ export function BusinessNavLinks({ base, navigation, closeOnClick = false }) {
   });
 }
 
+export function VillaExploreMenu({ navigation }) {
+  return (
+    <Dropdown.Root modal={false}>
+      <Dropdown.Trigger className="villa-explore-trigger">
+        Explore <ChevronDown size={14} aria-hidden="true" />
+      </Dropdown.Trigger>
+      <Dropdown.Portal>
+        <Dropdown.Content className="villa-explore-panel" sideOffset={14} align="end">
+          {navigation.map(([name, path]) => (
+            <Dropdown.Item asChild key={path}>
+              <Link href={"/villa/" + path}>
+                {name}
+                <ArrowUpRight size={15} aria-hidden="true" />
+              </Link>
+            </Dropdown.Item>
+          ))}
+        </Dropdown.Content>
+      </Dropdown.Portal>
+    </Dropdown.Root>
+  );
+}
+
 export function ShopMenu({ categoryLinks }) {
   const links = [
     ["All products", "products"],

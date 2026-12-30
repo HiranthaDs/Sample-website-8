@@ -1,11 +1,16 @@
 import Image from "next/image";
-import { MessageCircle } from "lucide-react";
+import { ArrowUpRight, MessageCircle } from "lucide-react";
 import { CosmeticsCartLink } from "@/features/cosmetics/basket";
 import Link from "next/link";
 import "./catalogue.css";
 import { getPublishedCategories } from "@/lib/data/public";
 import { businessThemes } from "./business-config";
-import { BusinessMobileMenu, BusinessNavLinks, ShopMenu } from "./business-mobile-menu";
+import {
+  BusinessMobileMenu,
+  BusinessNavLinks,
+  ShopMenu,
+  VillaExploreMenu,
+} from "./business-mobile-menu";
 import { RestaurantCartLink } from "@/features/restaurant/add-to-cart";
 import { PublicFooter } from "./public-footer";
 import { CosmeticsSearch } from "./cosmetics-search";
@@ -30,21 +35,39 @@ function Wordmark({ base, theme }) {
 
 function VillaHeader({ base, theme }) {
   return (
-    <header className="business-header villa-header">
+    <header className="business-header villa-header villa-navigation">
       <div className="business-frame">
-        <BusinessMobileMenu
-          base={base}
-          label="Villa navigation"
-          navigation={[["Home", ""], ...theme.navigation, ["Plan a stay", "booking"]]}
-        />
-        <Wordmark base={base} theme={theme} />
-        <nav className="business-navigation villa-desktop-nav" aria-label="Villa sections">
-          <BusinessNavLinks base={base} navigation={theme.navigation.slice(0, 4)} />
-        </nav>
-        <Link href="/villa/booking" className="villa-stay-link">
-          <span className="villa-stay-full">Plan a stay</span>
-          <span className="villa-stay-short">Stay</span>
+        <Link href={base} className="villa-brand" aria-label="Yellow Girl Villa home">
+          <Image src="/brands/villa.webp" width={48} height={48} alt="" />
+          <span>
+            Yellow Girl<small>VILLA</small>
+          </span>
         </Link>
+        <nav className="villa-primary-nav" aria-label="Villa sections">
+          <BusinessNavLinks
+            base={base}
+            navigation={[
+              ["Rooms", "rooms"],
+              ["Facilities", "facilities"],
+              ["Gallery", "gallery"],
+            ]}
+          />
+          <VillaExploreMenu
+            navigation={theme.navigation.filter(
+              ([, path]) => !["rooms", "facilities", "gallery"].includes(path),
+            )}
+          />
+        </nav>
+        <Link href="/villa/booking" className="villa-reserve">
+          Plan a stay <ArrowUpRight size={16} aria-hidden="true" />
+        </Link>
+        <div className="villa-menu-toggle">
+          <BusinessMobileMenu
+            base={base}
+            label="Villa navigation"
+            navigation={[["Home", ""], ...theme.navigation, ["Plan a stay", "booking"]]}
+          />
+        </div>
       </div>
     </header>
   );
